@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* violet: 40% (merek utama) */
+  --color-violet-50: #F7F6FB;
+  --color-violet-100: #F1EFF8;
+  --color-violet-200: #E2DEF1;
+  --color-violet-300: #C5BEE3;
+  --color-violet-400: #A89DD5;
+  --color-violet-500: #8B7CC7;
+  --color-violet-600: #685D95;
+  --color-violet-700: #5A5181;
+  --color-violet-800: #4C446D;
+  --color-violet-900: #3F385A;
+  /* steel: 40% (permukaan tenang) */
+  --color-steel-50: #F7F9FA;
+  --color-steel-100: #F1F5F7;
+  --color-steel-200: #E2EAEE;
+  --color-steel-300: #C6D4DE;
+  --color-steel-400: #A9BECD;
+  --color-steel-500: #8CA9BC;
+  --color-steel-600: #697F8D;
+  --color-steel-700: #5B6E7A;
+  --color-steel-800: #4D5D67;
+  --color-steel-900: #3F4C55;
+  /* orchid: 20% (aksen) */
+  --color-orchid-50: #F9F6FA;
+  --color-orchid-100: #F4EFF7;
+  --color-orchid-200: #E9DDEE;
+  --color-orchid-300: #D2BCDC;
+  --color-orchid-400: #BC9ACA;
+  --color-orchid-500: #A678B9;
+  --color-orchid-600: #7C5A8B;
+  --color-orchid-700: #6C4E78;
+  --color-orchid-800: #5B4266;
+  --color-orchid-900: #4B3653;
+  /* netral */
+  --color-canvas: #F7F5FB;
+  --color-surface: #FFFFFF;
+  --color-ink: #1F1B2E;
+  --color-muted: #5B5870;
+  --color-line: #E3E0EE;
+  --color-line-strong: #7B7791;
+  /* status */
+  --color-success-bg: #E6F4EC;
+  --color-success-fg: #14633F;
+  --color-warning-bg: #FFF3D6;
+  --color-warning-fg: #7A4B00;
+  --color-danger-bg: #FDE8E6;
+  --color-danger-fg: #A42018;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-dialog: 18px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-violet-700);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
