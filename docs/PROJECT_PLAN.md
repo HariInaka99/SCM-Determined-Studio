@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 1 (Design System) |
-| Prompt aktif | 04 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P1-03 (Prompt 05: Komponen dasar) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 04: P1-01, P1-02 selesai) |
+| Prompt aktif | 05 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P1-04 (Prompt 06: Komponen data) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 05: P1-03 komponen dasar selesai) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Cek visual `/dev/tokens` di ponsel dan laptop sebelum Prompt 05; LANGKAH PEMILIK 1 (project Supabase DEV), sebelum Prompt 08 |
+| Langkah pemilik yang menunggu | Cek `/dev/komponen` di 360 px dan navigasi Tab sebelum Prompt 06; LANGKAH PEMILIK 1 (project Supabase DEV), sebelum Prompt 08 |
 
-Ringkasan: Fase 0 disetujui via `/1allclear`. `P1-01` (token warna 20/40/40 di `app/globals.css`, font Plus Jakarta Sans, halaman sementara `/dev/tokens`, uji larangan heksa liar) dan `P1-02` (skrip `check-contrast.mjs` & `check-color-share.mjs` dari Lampiran F, uji sintetis, dan uji sinkronisasi token) selesai dan dicentang. G1 (20/20 tes), `check:contrast` (20/20 pasangan), dan `npm run build` lulus. Siap lanjut ke `P1-03` setelah `/1allclear`.
+Ringkasan: Prompt 04 disetujui via `/1allclear`. `P1-03` selesai dan dicentang: seluruh komponen dasar (`Button`, `Field` 5 jenis, `Badge`, `Card`, `Dialog`, `Toast`, `Skeleton`, `EmptyState`, `ErrorState`) serta halaman sementara `/dev/komponen` terbangun memakai token §7 tanpa warna heksa liar maupun teks putih di atas 500. G1 (24/24 tes), `check:contrast` (20/20 pasangan), dan `npm run build` lulus. Siap lanjut ke `P1-04` setelah `/1allclear`.
 
 ---
 
@@ -2519,7 +2519,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Uji sintetis: ideal 40/40/20 lulus; dominan orchid gagal.
     - Token CSS dan token skrip sinkron.
 
-- [ ] **P1-03 Komponen dasar** (ukuran L; bergantung: P1-01)
+- [x] **P1-03 Komponen dasar** (ukuran L; bergantung: P1-01)
   - Kerjakan:
     - Bangun komponen §7.8 tingkat dasar: Button (varian utama, aksen, sekunder, bahaya, ikon; keadaan loading), Field (teks, angka, tanggal, pilih, area teks), Badge, Card, Dialog, Toast, Skeleton, EmptyState, ErrorState.
     - Aturan: tinggi kontrol 48 px di mobile; fokus kontur 2 px `violet-700`; label selalu tampak; teks putih hanya di atas 600 atau lebih gelap.
@@ -3268,6 +3268,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Jalankan `npm run dev` lalu buka `http://localhost:3000/dev/tokens` di layar ponsel (360 px) dan laptop (1366 px) untuk memeriksa keterbacaan palet 20/40/40 dan tipografi Plus Jakarta Sans; (2) Jalankan `npm run check:contrast` dan pastikan seluruh 20 baris bertuliskan LULUS; (3) Jalankan `npm run test` dan pastikan 20 tes lulus (termasuk uji sintetis proporsi warna, sinkronisasi token CSS, dan nol heksa liar); (4) Bila puas, awali Prompt 05 (`P1-03`) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 05 (`P1-03` Komponen dasar) dengan `/1allclear`.
 
+### [2026-11-26 01:08] Prompt 05 | Task: P1-03 | Status: SELESAI
+- Dikerjakan: Memasang `clsx`, `tailwind-merge`, `class-variance-authority`, dan `lucide-react` (whitelist §3.2 & D-23); membuat utilitas `lib/cn.ts`; membangun seluruh komponen dasar `components/ui/`: `Button` (varian utama, aksen, sekunder, bahaya, ikon + keadaan loading/disabled, tinggi 48 px di mobile), `Field` (`TextField` teks/angka/tanggal, `SelectField`, `TextareaField`, `FieldShell` dengan label selalu tampak, `aria-describedby`, `aria-invalid`, dan pesan galat `role="alert"`), `Badge` (7 varian + ikon opsional), `Card` (`default`, `warning`, `danger` dengan pita judul `steel-100`/`warning-bg`/`danger-bg`), `Dialog` (fokus terkunci Tab/Shift+Tab, Esc menutup, pemulihan fokus), `Toast` + `ToastProvider` + `useToast` (`role="status"` / `role="alert"`), `Skeleton` + `SkeletonCard`, `EmptyState`, dan `ErrorState`. Membuat halaman pratinjau sementara non-produksi `/dev/komponen` (`app/dev/komponen/page.tsx` + `showcase.tsx`), tautan dev di `app/page.tsx`, serta uji unit `tests/unit/ui-components.test.tsx` dan `tests/unit/no-white-on-500.test.ts`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 9 file, 24/24 tes lulus dalam 2,91 s). G5 bagian kontras LULUS (`npm run check:contrast`: 20/20 pasangan WCAG 2.2 lulus; `tests/unit/no-white-on-500.test.ts` dan `tests/unit/no-raw-hex.test.ts` lulus); `check:color-share` 5 layar nyata & `test:a11y`: belum diuji (tangkapan layar & Playwright/axe dipasang di P1-05/P10). `npm run build` LULUS (5 rute: `/`, `/_not-found`, `/api/health`, `/dev/komponen`, `/dev/tokens`). Delivery Gate `antislop` (mode during): PASS (`antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`, `antislop-code`).
+- File utama: `lib/cn.ts`, `components/ui/button.tsx`, `components/ui/field.tsx`, `components/ui/badge.tsx`, `components/ui/card.tsx`, `components/ui/dialog.tsx`, `components/ui/toast.tsx`, `components/ui/skeleton.tsx`, `components/ui/empty-state.tsx`, `components/ui/error-state.tsx`, `components/ui/index.ts`, `app/dev/komponen/page.tsx`, `app/dev/komponen/showcase.tsx`, `app/page.tsx`, `tests/unit/ui-components.test.tsx`, `tests/unit/no-white-on-500.test.ts`, `package.json`, `package-lock.json`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Menambahkan uji otomatis `tests/unit/no-white-on-500.test.ts` agar larangan teks putih di atas fill warna dasar 500 ditegakkan di setiap G1 dan CI.
+- Hasil ukur: 24/24 uji unit lulus (2,91 s); 20/20 pasangan `check:contrast` lulus; `npm run build` lulus (kompilasi 2,5 s, TypeScript 5,7 s); `check:color-share` 5 layar nyata & `test:a11y`: belum diuji.
+- Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan buka `http://localhost:3000/dev/komponen` pada lebar 360 px untuk memastikan semua tombol mudah ditekan (48 px); (2) Tekan tombol `Tab` berurutan di `/dev/komponen` dan pastikan kontur fokus 2 px `violet-700` tampak jelas di setiap kontrol; (3) Buka Dialog konfirmasi dan formulir singkat, uji kunci fokus `Tab` di dalam dialog serta tutup dengan tombol `Esc`; (4) Uji tombol loading dan pemicu Toast berhasil/galat; (5) Bila puas, awali Prompt 06 (`P1-04` Komponen data) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 06 (`P1-04` Komponen data) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3279,8 +3288,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 01 | 0 | P0-01 | Audit lingkungan | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; `.git` dan G1 aktif di P0-02/P0-03 |
 | 02 | 0 | P0-02, P0-03 | Inisialisasi proyek, lint, dan CI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; CI GitHub Actions hijau (run `45664511919`) |
 | 03 | 0 | P0-04, P0-05, P0-06 | Env, halaman dasar, utilitas format | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 0 selesai |
-| 04 | 1 | P1-01, P1-02 | Token warna 20/40/40 dan skrip uji | MENUNGGU | 2026-11-26 | P1-01 & P1-02 selesai & dicentang; G1 (20/20 tes), check:contrast (20/20), dan build lulus |
-| 05 | 1 | P1-03 | Komponen dasar | BELUM | | |
+| 04 | 1 | P1-01, P1-02 | Token warna 20/40/40 dan skrip uji | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 05 | 1 | P1-03 | Komponen dasar | MENUNGGU | 2026-11-26 | P1-03 selesai & dicentang; G1 (24/24 tes), check:contrast (20/20), dan build lulus |
 | 06 | 1 | P1-04 | Komponen data | BELUM | | |
 | 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | BELUM | | |
 | 08 | 2 | P2-00, P2-01 | Supabase DEV dan init CLI | BELUM | | |
