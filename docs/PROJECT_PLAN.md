@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 1 (Design System) |
-| Prompt aktif | 05 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P1-04 (Prompt 06: Komponen data) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 05: P1-03 komponen dasar selesai) |
+| Prompt aktif | 06 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P1-05, P1-06 (Prompt 07: Shell aplikasi per peran, kerangka cetak, dan uji proporsi warna 5 layar) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 06: P1-04 komponen data selesai) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Cek `/dev/komponen` di 360 px dan navigasi Tab sebelum Prompt 06; LANGKAH PEMILIK 1 (project Supabase DEV), sebelum Prompt 08 |
+| Langkah pemilik yang menunggu | Cek `SizeMatrix` dan `StockPanel` di `/dev/komponen` sebelum Prompt 07; LANGKAH PEMILIK 1 (project Supabase DEV), sebelum Prompt 08 |
 
-Ringkasan: Prompt 04 disetujui via `/1allclear`. `P1-03` selesai dan dicentang: seluruh komponen dasar (`Button`, `Field` 5 jenis, `Badge`, `Card`, `Dialog`, `Toast`, `Skeleton`, `EmptyState`, `ErrorState`) serta halaman sementara `/dev/komponen` terbangun memakai token §7 tanpa warna heksa liar maupun teks putih di atas 500. G1 (24/24 tes), `check:contrast` (20/20 pasangan), dan `npm run build` lulus. Siap lanjut ke `P1-04` setelah `/1allclear`.
+Ringkasan: Prompt 05 disetujui via `/1allclear`. `P1-04` selesai dan dicentang: `DataTable` responsif (tabel desktop / kartu mobile), `StatusBadge` (13 status + hold), `NumberStepper` (48 px), `StatCard`, `SizeMatrix` (massal & personal PDH/PDL + ukuran `KHUSUS`), `StockPanel` (kekurangan bertanda teks), serta helper `lib/domain/status.ts` dan `lib/domain/size-diff.ts`. G1 (32/32 tes), `check:contrast` (20/20), dan `npm run build` lulus. Siap lanjut ke Prompt 07 (`P1-05`, `P1-06`) setelah `/1allclear`.
 
 ---
 
@@ -2529,7 +2529,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - G5 bagian kontras lulus.
     - Tidak ada teks putih di atas fill 500.
 
-- [ ] **P1-04 Komponen data** (ukuran L; bergantung: P1-03)
+- [x] **P1-04 Komponen data** (ukuran L; bergantung: P1-03)
   - Kerjakan:
     - DataTable (tabel di desktop, kartu di mobile, kolom prioritas, urut, filter, keadaan kosong), StatusBadge (peta §7.10), NumberStepper, StatCard.
     - SizeMatrix (ukuran × dipesan, terkemas, selisih; baris personal menampilkan `recipient_label`) dan StockPanel (bahan, butuh, tersedia, kurang). Terima data statis dulu.
@@ -3277,6 +3277,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan buka `http://localhost:3000/dev/komponen` pada lebar 360 px untuk memastikan semua tombol mudah ditekan (48 px); (2) Tekan tombol `Tab` berurutan di `/dev/komponen` dan pastikan kontur fokus 2 px `violet-700` tampak jelas di setiap kontrol; (3) Buka Dialog konfirmasi dan formulir singkat, uji kunci fokus `Tab` di dalam dialog serta tutup dengan tombol `Esc`; (4) Uji tombol loading dan pemicu Toast berhasil/galat; (5) Bila puas, awali Prompt 06 (`P1-04` Komponen data) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 06 (`P1-04` Komponen data) dengan `/1allclear`.
 
+### [2026-11-26 01:20] Prompt 06 | Task: P1-04 | Status: SELESAI
+- Dikerjakan: Membuat utilitas domain `lib/domain/status.ts` (peta 13 status pesanan dan 3 status pembayaran §7.10) dan `lib/domain/size-diff.ts` (`formatLineDiff`, `summarizeSizeDiffs` untuk selisih massal maupun baris personal PDH/PDL); membangun komponen data `DataTable` (`components/ui/data-table.tsx`, tabel di desktop ≥ 768 px dan berubah menjadi kartu di mobile, urut, filter, loading/error/kosong), `StatusBadge` (`components/domain/status-badge.tsx`), `NumberStepper` (`components/domain/number-stepper.tsx`, tombol −/+ 48 px untuk lantai produksi), `StatCard` (`components/domain/stat-card.tsx`), `SizeMatrix` (`components/domain/size-matrix.tsx`, menampilkan penerima personal PDH/PDL, `sizeNote` untuk ukuran `KHUSUS`, serta teks selisih di samping warna), dan `StockPanel` (`components/domain/stock-panel.tsx`, bahan/butuh/tersedia/kurang dengan kalimat kekurangan §12 #2 dan keadaan aturan kain kosong); menambahkan bagian pratinjau data ke `/dev/komponen` serta uji unit `tests/unit/size-diff.test.ts` dan `tests/unit/data-components.test.tsx`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 11 file, 32/32 tes lulus dalam 3,44 s). G5 bagian kontras LULUS (`npm run check:contrast`: 20/20 pasangan WCAG 2.2 lulus; `no-raw-hex` & `no-white-on-500` lulus); `check:color-share` 5 layar nyata & `test:a11y`: belum diuji (tangkapan layar & Playwright/axe dipasang di P1-05/P10). `npm run build` LULUS (5 rute). Delivery Gate `antislop` (mode during): PASS (`antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`, `antislop-code`).
+- File utama: `lib/domain/status.ts`, `lib/domain/size-diff.ts`, `components/ui/data-table.tsx`, `components/ui/index.ts`, `components/domain/status-badge.tsx`, `components/domain/number-stepper.tsx`, `components/domain/stat-card.tsx`, `components/domain/size-matrix.tsx`, `components/domain/stock-panel.tsx`, `components/domain/index.ts`, `app/dev/komponen/showcase.tsx`, `tests/unit/size-diff.test.ts`, `tests/unit/data-components.test.tsx`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Tidak ada keputusan baru; pratinjau komponen data ditambahkan ke `/dev/komponen` (yang akan dihapus bersama `/dev/tokens` pada P1-05) agar pemilik dapat langsung memeriksa `SizeMatrix` dan `StockPanel` di peramban.
+- Hasil ukur: 32/32 uji unit lulus (3,44 s); 20/20 pasangan `check:contrast` lulus; `npm run build` lulus (kompilasi 2,6 s, TypeScript 6,6 s); `check:color-share` 5 layar nyata & `test:a11y`: belum diuji.
+- Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan buka `http://localhost:3000/dev/komponen` pada lebar 360 px dan 1366 px; (2) Periksa `SizeMatrix` kaos massal menampilkan teks selisih `L kurang 2, XL lebih 2` dan `SizeMatrix` PDH/PDL menampilkan penerima personal (`CONTOH Budi (M) belum terkemas`, `CONTOH Sari (L) terkemas 2, dipesan 1`, serta catatan ukuran `KHUSUS`); (3) Periksa `StockPanel` menampilkan kekurangan `4,0 m` (`CONTOH American Drill Navy kurang 4,0 m`) dengan teks dan ikon, tidak hanya warna; (4) Uji `DataTable` berubah menjadi kartu di 360 px dan `NumberStepper` mudah ditekan; (5) Bila puas, awali Prompt 07 (`P1-05`, `P1-06`) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 07 (`P1-05` Shell aplikasi per peran, `P1-06` Kerangka cetak, dan pengukuran warna 5 layar) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3289,8 +3298,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 02 | 0 | P0-02, P0-03 | Inisialisasi proyek, lint, dan CI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; CI GitHub Actions hijau (run `45664511919`) |
 | 03 | 0 | P0-04, P0-05, P0-06 | Env, halaman dasar, utilitas format | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 0 selesai |
 | 04 | 1 | P1-01, P1-02 | Token warna 20/40/40 dan skrip uji | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 05 | 1 | P1-03 | Komponen dasar | MENUNGGU | 2026-11-26 | P1-03 selesai & dicentang; G1 (24/24 tes), check:contrast (20/20), dan build lulus |
-| 06 | 1 | P1-04 | Komponen data | BELUM | | |
+| 05 | 1 | P1-03 | Komponen dasar | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 06 | 1 | P1-04 | Komponen data | MENUNGGU | 2026-11-26 | P1-04 selesai & dicentang; G1 (32/32 tes), check:contrast (20/20), dan build lulus |
 | 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | BELUM | | |
 | 08 | 2 | P2-00, P2-01 | Supabase DEV dan init CLI | BELUM | | |
 | 09 | 2 | P2-02, P2-03 | Migrasi 0001 sampai 0004 | BELUM | | |
