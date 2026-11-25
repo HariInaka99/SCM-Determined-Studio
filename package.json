@@ -9,8 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "node -e \"console.log('test:e2e belum tersedia')\"",
-    "test:a11y": "node -e \"console.log('test:a11y belum tersedia')\"",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test tests/e2e/a11y-and-shots.spec.ts",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:color-share": "node scripts/run-color-share.mjs",
     "db:reset": "node -e \"console.log('db:reset belum tersedia')\"",
@@ -32,6 +32,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^22.20.7",
     "@types/pngjs": "^6.0.5",
