@@ -34,8 +34,10 @@ yarn-error.log*
 .env*
 !.env.example
 
-# playwright color-share shots
+# playwright color-share shots & reports
 /tests/e2e/__shots__/
+/test-results/
+/playwright-report/
 
 # local reference clone (skills are installed in .agents/skills/)
 /anti-slop/

@@ -114,7 +114,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ notify, dismiss }}>
       {children}
-      <div
+      <section
         aria-label="Notifikasi"
         className="pointer-events-none fixed right-4 bottom-4 left-4 z-50 flex flex-col gap-2 sm:left-auto sm:w-full sm:max-w-sm"
       >
@@ -128,7 +128,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             />
           </div>
         ))}
-      </div>
+      </section>
     </ToastContext.Provider>
   );
 }

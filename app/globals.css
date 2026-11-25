@@ -77,3 +77,50 @@ body {
     transition: none !important;
   }
 }
+
+@page {
+  size: A4 portrait;
+  margin: 14mm 14mm 18mm 14mm;
+  @bottom-right {
+    content: "Halaman " counter(page) " / " counter(pages);
+    font-size: 10pt;
+    color: #5B5870;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #1F1B2E !important;
+  }
+
+  .no-print,
+  [data-app-shell-nav] {
+    display: none !important;
+  }
+
+  [data-print-sheet] {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+  }
+
+  [data-print-sheet] * {
+    box-shadow: none !important;
+  }
+
+  [data-print-sheet] thead {
+    display: table-header-group;
+  }
+
+  [data-print-sheet] tr,
+  [data-print-sheet] .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
