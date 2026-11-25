@@ -29,12 +29,20 @@ export default function HomePage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {showDevLinks ? (
-                <Link
-                  href="/dev/tokens"
-                  className="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-violet-600 px-5 text-sm font-semibold text-surface transition-colors duration-150 hover:bg-violet-700"
-                >
-                  Lihat Token Warna dan Tipografi
-                </Link>
+                <>
+                  <Link
+                    href="/dev/tokens"
+                    className="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-violet-600 px-5 text-sm font-semibold text-surface transition-colors duration-150 hover:bg-violet-700"
+                  >
+                    Lihat Token Warna dan Tipografi
+                  </Link>
+                  <Link
+                    href="/dev/komponen"
+                    className="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-orchid-700 px-5 text-sm font-semibold text-surface transition-colors duration-150 hover:bg-orchid-800"
+                  >
+                    Lihat Komponen Dasar
+                  </Link>
+                </>
               ) : null}
               <Link
                 href="/api/health"
