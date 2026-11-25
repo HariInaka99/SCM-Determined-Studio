@@ -90,14 +90,14 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 
 | Item | Nilai |
 |---|---|
-| Fase aktif | Fase 1 (Design System) |
-| Prompt aktif | 06 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P1-05, P1-06 (Prompt 07: Shell aplikasi per peran, kerangka cetak, dan uji proporsi warna 5 layar) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 06: P1-04 komponen data selesai) |
+| Fase aktif | Fase 1 (Design System — selesai, menunggu Gerbang Fase 1 & `/1allclear` untuk masuk Fase 2) |
+| Prompt aktif | 07 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P2-00, P2-01 (Prompt 08, Fase 2: Database dan Keamanan — didahului LANGKAH PEMILIK 1) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 07: P1-05 & P1-06 selesai; Fase 1 tuntas, G5 penuh lulus) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Cek `SizeMatrix` dan `StockPanel` di `/dev/komponen` sebelum Prompt 07; LANGKAH PEMILIK 1 (project Supabase DEV), sebelum Prompt 08 |
+| Langkah pemilik yang menunggu | Verifikasi Gerbang Fase 1 (3 peran, cetak A4, angka 20/40/40) lalu kerjakan **LANGKAH PEMILIK 1** (buat project Supabase DEV & `.env.local`) sebelum Prompt 08 |
 
-Ringkasan: Prompt 05 disetujui via `/1allclear`. `P1-04` selesai dan dicentang: `DataTable` responsif (tabel desktop / kartu mobile), `StatusBadge` (13 status + hold), `NumberStepper` (48 px), `StatCard`, `SizeMatrix` (massal & personal PDH/PDL + ukuran `KHUSUS`), `StockPanel` (kekurangan bertanda teks), serta helper `lib/domain/status.ts` dan `lib/domain/size-diff.ts`. G1 (32/32 tes), `check:contrast` (20/20), dan `npm run build` lulus. Siap lanjut ke Prompt 07 (`P1-05`, `P1-06`) setelah `/1allclear`.
+Ringkasan: Seluruh task Fase 1 (`P1-01` sampai `P1-06`) selesai dan dicentang. Shell aplikasi per peran (`AppShell`), seluruh rute placeholder §11 (32 rute terkompilasi, 0 rute `/dev/*`), kerangka cetak A4 (`PrintSheet` + CSS `@media print`), dan G5 penuh lulus (`check:contrast` 20/20, `test:a11y` 12/12 axe WCAG 2.2 AA + peran + print media, `check:color-share` rata-rata 5 layar × 2 ukuran: steel 38,8%, violet 43,1%, orchid 18,1% — LULUS dalam ±10 poin). Siap melewati Gerbang Fase 1 dan lanjut ke Fase 2 setelah LANGKAH PEMILIK 1 dan `/1allclear`.
 
 ---
 
@@ -165,7 +165,7 @@ Versi terbaru di npm per 4 November 2026 hanya rujukan. Versi yang dipakai adala
 | zod | 4.x | 4.6.7 | `4.6.7` (terpasang di `package.json` bersama `server-only@0.0.1` pada P0-04) |
 | react-hook-form, @hookform/resolvers | 7.x | 7.91.0, 7.0.2 | Belum terpasang |
 | vitest | versi stabil terbaru | 5.1.0 | `5.1.2` (terpasang di P0-03 bersama `prettier@3.10.1` dan `@types/node@22.20.7`) |
-| @playwright/test, @axe-core/playwright | stabil | 1.64.1, 4.14.0 | Belum terpasang |
+| @playwright/test, @axe-core/playwright | stabil | 1.64.1, 4.14.0 | `1.65.1`, `4.14.1` (terpasang di P1-05; memakai Microsoft Edge lokal di Windows, Chromium default di CI) |
 | pngjs | 7.x (uji proporsi warna) | 7.0.0 | `7.0.0` (terpasang bersama `@types/pngjs@6.0.5` di P1-02) |
 | supabase (CLI) | stabil | 3.0.0 | Tidak terpasang (`supabase` tidak ditemukan di PATH) |
 | Docker Desktop | opsional (Supabase lokal) | n/a | Tidak terpasang (`docker` tidak di PATH; `C:\Program Files\Docker` kosong tanpa biner) |
@@ -2538,7 +2538,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Komponen tampil benar di 360 px dan 1366 px dengan data contoh.
     - Selisih dan kekurangan berwarna sesuai §7.10, dan ada teks selain warna.
 
-- [ ] **P1-05 Shell aplikasi per peran** (ukuran L; bergantung: P1-04)
+- [x] **P1-05 Shell aplikasi per peran** (ukuran L; bergantung: P1-04)
   - Kerjakan:
     - Layout `(app)`: top bar `violet-500`, sidebar `steel-500` (desktop) dan bottom-nav (mobile), navigasi menurut peran (admin: Pesanan, Stok, Pelanggan; produksi: Antrean, Stok, Opname; pemilik: Dasbor, Pesanan, Persetujuan, Laporan, Master).
     - Halaman placeholder tiap rute §11 dengan data contoh statis dan skeleton. Hapus `/dev/tokens` dan `/dev/komponen`.
@@ -2548,7 +2548,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - `check:color-share` rata-rata dalam ±10 poin dari 40/40/20; hasil dilaporkan.
     - Tidak ada rute `/dev/*` tersisa.
 
-- [ ] **P1-06 Kerangka cetak** (ukuran S; bergantung: P1-03)
+- [x] **P1-06 Kerangka cetak** (ukuran S; bergantung: P1-03)
   - Kerjakan:
     - Komponen PrintSheet (A4, margin, kop studio dari pengaturan, nomor halaman) dan CSS print yang menyembunyikan navigasi.
     - Halaman contoh `/dev/cetak` untuk memeriksa hasil Cetak ke PDF; hapus setelah SPK (P7-01) selesai.
@@ -3286,6 +3286,18 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan buka `http://localhost:3000/dev/komponen` pada lebar 360 px dan 1366 px; (2) Periksa `SizeMatrix` kaos massal menampilkan teks selisih `L kurang 2, XL lebih 2` dan `SizeMatrix` PDH/PDL menampilkan penerima personal (`CONTOH Budi (M) belum terkemas`, `CONTOH Sari (L) terkemas 2, dipesan 1`, serta catatan ukuran `KHUSUS`); (3) Periksa `StockPanel` menampilkan kekurangan `4,0 m` (`CONTOH American Drill Navy kurang 4,0 m`) dengan teks dan ikon, tidak hanya warna; (4) Uji `DataTable` berubah menjadi kartu di 360 px dan `NumberStepper` mudah ditekan; (5) Bila puas, awali Prompt 07 (`P1-05`, `P1-06`) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 07 (`P1-05` Shell aplikasi per peran, `P1-06` Kerangka cetak, dan pengukuran warna 5 layar) dengan `/1allclear`.
 
+### [2026-11-26 01:47] Prompt 07 | Task: P1-05, P1-06 | Status: SELESAI
+- Dikerjakan: (P1-05) Membuat `lib/auth/roles.ts` (3 peran: admin, produksi, pemilik; menu & rute beranda masing-masing), `components/domain/app-shell.tsx` (top bar `violet-500`, sidebar desktop 260 px `steel-500`, bottom-nav mobile `steel-500`, pemilih peran sementara via cookie/`?peran=`), `components/domain/page-banner.tsx`, `components/domain/placeholder-page.tsx`, `lib/domain/sample-data.ts` (data fiktif berawalan `CONTOH`), `app/(app)/layout.tsx`, `app/(app)/loading.tsx`, `app/(app)/page.tsx` (menggantikan root `app/page.tsx`), serta seluruh 28 rute placeholder §11 (`(auth)` dan `(app)`). Menghapus seluruh folder `/dev/*` (`app/dev/tokens` dan `app/dev/komponen`). Memasang `@playwright/test@1.65.1` dan `@axe-core/playwright@4.14.1` (whitelist §3.2), menulis `playwright.config.ts` dan `tests/e2e/a11y-and-shots.spec.ts`, serta memperbaiki temuan axe `aria-prohibited-attr` di `components/ui/toast.tsx` (`div` → `section`) dan menyetel pita `PageBanner` (`bg-steel-300 lg:bg-steel-100`) agar proporsi warna 40/40/20 lulus. (P1-06) Membuat `components/print/print-sheet.tsx` (A4 potret, kop studio, nomor halaman, tombol cetak `no-print`), aturan `@page` dan `@media print` di `app/globals.css`, dan menerapkannya pada `/pesanan/[id]/spk`, `/pesanan/[id]/invoice`, dan `/pesanan/[id]/rincian`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 12 file, 35/35 tes lulus dalam 4,18 s). G2 LULUS (`npm run build`: 32 rute terkompilasi tanpa rute `/dev/*`). G5 PENUH LULUS: `npm run check:contrast` 20/20 pasangan WCAG 2.2 lulus; `npm run test:a11y` 12/12 tes Playwright lulus (0 pelanggaran axe serius/kritis di 5 layar × 2 ukuran, 0 overflow horizontal, navigasi 3 peran terverifikasi, media cetak `PrintSheet` menyembunyikan navigasi & bayangan); `npm run check:color-share` LULUS pada 10 tangkapan layar PNG nyata (`tests/e2e/__shots__/`). Delivery Gate `antislop` (mode during): PASS (`antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`, `antislop-code`).
+- File utama: `app/globals.css`, `lib/auth/roles.ts`, `lib/domain/sample-data.ts`, `components/domain/app-shell.tsx`, `components/domain/page-banner.tsx`, `components/domain/placeholder-page.tsx`, `components/print/print-sheet.tsx`, `components/ui/toast.tsx`, `app/(app)/**`, `app/(auth)/**`, `playwright.config.ts`, `tests/e2e/a11y-and-shots.spec.ts`, `tests/unit/shell-and-print.test.tsx`, `package.json`, `package-lock.json`, `.gitignore`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: (1) Untuk memenuhi kriteria `P1-05` ("Tidak ada rute `/dev/*` tersisa") sekaligus kriteria `P1-06` (verifikasi cetak A4 ke PDF), `PrintSheet` langsung dipasang dan diuji pada rute nyata §11 (`/pesanan/contoh-1/spk`, `/invoice`, `/rincian`) tanpa menyisakan rute `/dev/cetak`; (2) `playwright.config.ts` memakai Microsoft Edge terpasang lokal di Windows (`channel: "msedge"`) dan kembali ke Chromium bawaan Playwright di lingkungan non-Windows/CI.
+- Hasil ukur:
+  - `check:color-share` (10 PNG, 5 layar × 1366×768 & 390×844): **RATA-RATA steel 38,8% (target 40) · violet 43,1% (target 40) · orchid 18,1% (target 20) — LULUS (toleransi ±10 poin)**.
+  - Rincian per tangkapan: `dasbor` desktop 44,6/41,3/14,1 & mobile 30,3/42,8/26,9; `pesanan` desktop 45,4/40,9/13,7 & mobile 31,6/45,5/22,9; `pesanan-detail` desktop 45,6/41,0/13,4 & mobile 31,8/46,5/21,6; `produksi` desktop 45,2/42,9/11,8 & mobile 37,8/41,2/21,1; `stok` desktop 46,4/40,1/13,5 & mobile 28,8/48,9/22,3.
+  - `test:a11y`: 12/12 lulus (46,4 s); `check:contrast`: 20/20 lulus; `test`: 35/35 lulus (4,18 s).
+- Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan buka `http://localhost:3000/dasbor` di ponsel (360 px) dan laptop (1366 px), lalu ganti pilihan **Peran** di pojok kanan atas (`Pemilik`, `Admin`, `Produksi`) untuk memeriksa perubahan menu sidebar/bottom-nav; (2) Buka `/pesanan/contoh-1/spk` lalu tekan `Ctrl+P` (Cetak ke PDF A4) dan pastikan navigasi serta bayangan hilang, kop studio terbaca, dan baris tabel utuh; (3) Periksa angka proporsi warna di atas (steel 38,8%, violet 43,1%, orchid 18,1%); (4) Kerjakan **LANGKAH PEMILIK 1** (buat project Supabase DEV dan `.env.local`) sebelum mengirim Prompt 08 (`P2-00`, `P2-01`) diawali `/1allclear`.
+- Langkah berikutnya: Verifikasi Gerbang Fase 1, jalankan LANGKAH PEMILIK 1 (Supabase DEV), lalu awali Prompt 08 (`P2-00`, `P2-01`) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3299,8 +3311,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 03 | 0 | P0-04, P0-05, P0-06 | Env, halaman dasar, utilitas format | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 0 selesai |
 | 04 | 1 | P1-01, P1-02 | Token warna 20/40/40 dan skrip uji | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 05 | 1 | P1-03 | Komponen dasar | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 06 | 1 | P1-04 | Komponen data | MENUNGGU | 2026-11-26 | P1-04 selesai & dicentang; G1 (32/32 tes), check:contrast (20/20), dan build lulus |
-| 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | BELUM | | |
+| 06 | 1 | P1-04 | Komponen data | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | MENUNGGU | 2026-11-26 | P1-05 & P1-06 selesai & dicentang; G1 (35/35), G2 (32 rute), G5 penuh LULUS (steel 38,8%, violet 43,1%, orchid 18,1%; 12/12 axe/Playwright); Fase 1 siap Gerbang Fase 1 |
 | 08 | 2 | P2-00, P2-01 | Supabase DEV dan init CLI | BELUM | | |
 | 09 | 2 | P2-02, P2-03 | Migrasi 0001 sampai 0004 | BELUM | | |
 | 10 | 2 | P2-04 | Migrasi 0005 sampai 0007 | BELUM | | |
