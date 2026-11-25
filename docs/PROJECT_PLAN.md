@@ -90,14 +90,14 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 
 | Item | Nilai |
 |---|---|
-| Fase aktif | Fase 0 (selesai, menunggu Gerbang Fase 0 dan `/1allclear` untuk masuk Fase 1) |
-| Prompt aktif | 03 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P1-01, P1-02 (Prompt 04, Fase 1: Design System) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 03: P0-04, P0-05, P0-06 selesai) |
+| Fase aktif | Fase 1 (Design System) |
+| Prompt aktif | 04 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P1-03 (Prompt 05: Komponen dasar) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 04: P1-01, P1-02 selesai) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Verifikasi Gerbang Fase 0 (`/api/health`, 404, uji format) sebelum Prompt 04; LANGKAH PEMILIK 1 (project Supabase DEV), sebelum Prompt 08 |
+| Langkah pemilik yang menunggu | Cek visual `/dev/tokens` di ponsel dan laptop sebelum Prompt 05; LANGKAH PEMILIK 1 (project Supabase DEV), sebelum Prompt 08 |
 
-Ringkasan: Seluruh task Fase 0 (`P0-01` sampai `P0-06`) selesai dan dicentang. `.env.example`, validasi `lib/env.ts` (`server-only`), `/api/health`, `not-found.tsx`, `error.tsx`, `lang="id"`, `robots: noindex`, `lib/format.ts`, `lib/messages.ts`, dan `lib/errors.ts` (49 kode Lampiran A) lulus G1 (13/13 tes) dan G2 (`npm run build`). Siap masuk Fase 1 setelah `/1allclear`.
+Ringkasan: Fase 0 disetujui via `/1allclear`. `P1-01` (token warna 20/40/40 di `app/globals.css`, font Plus Jakarta Sans, halaman sementara `/dev/tokens`, uji larangan heksa liar) dan `P1-02` (skrip `check-contrast.mjs` & `check-color-share.mjs` dari Lampiran F, uji sintetis, dan uji sinkronisasi token) selesai dan dicentang. G1 (20/20 tes), `check:contrast` (20/20 pasangan), dan `npm run build` lulus. Siap lanjut ke `P1-03` setelah `/1allclear`.
 
 ---
 
@@ -166,7 +166,7 @@ Versi terbaru di npm per 4 November 2026 hanya rujukan. Versi yang dipakai adala
 | react-hook-form, @hookform/resolvers | 7.x | 7.91.0, 7.0.2 | Belum terpasang |
 | vitest | versi stabil terbaru | 5.1.0 | `5.1.2` (terpasang di P0-03 bersama `prettier@3.10.1` dan `@types/node@22.20.7`) |
 | @playwright/test, @axe-core/playwright | stabil | 1.64.1, 4.14.0 | Belum terpasang |
-| pngjs | 7.x (uji proporsi warna) | 7.0.0 | Belum terpasang |
+| pngjs | 7.x (uji proporsi warna) | 7.0.0 | `7.0.0` (terpasang bersama `@types/pngjs@6.0.5` di P1-02) |
 | supabase (CLI) | stabil | 3.0.0 | Tidak terpasang (`supabase` tidak ditemukan di PATH) |
 | Docker Desktop | opsional (Supabase lokal) | n/a | Tidak terpasang (`docker` tidak di PATH; `C:\Program Files\Docker` kosong tanpa biner) |
 | PostgreSQL 16 lokal | alternatif tanpa Docker (Lampiran F) | n/a | Tidak terpasang (`psql` tidak di PATH; `C:\Program Files\PostgreSQL` tidak ada) |
@@ -2500,7 +2500,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
 
 ### Fase 1. Design System
 
-- [ ] **P1-01 Token warna dan tipografi** (ukuran M; bergantung: P0-02)
+- [x] **P1-01 Token warna dan tipografi** (ukuran M; bergantung: P0-02)
   - Kerjakan:
     - Salin token §7.3 ke `app/globals.css` (`@theme`). Pasang font Plus Jakarta Sans lewat `next/font/google`.
     - Buat halaman sementara `/dev/tokens` (hanya di lingkungan non-produksi) yang menampilkan palet, skala tipografi, dan kontras; dihapus di P1-05.
@@ -2509,7 +2509,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Palet dan tipografi tampil di `/dev/tokens` pada 360 px dan 1366 px.
     - Tidak ada warna heksa liar di `components/` dan `app/` selain `globals.css`.
 
-- [ ] **P1-02 Skrip kontras dan proporsi warna** (ukuran M; bergantung: P1-01)
+- [x] **P1-02 Skrip kontras dan proporsi warna** (ukuran M; bergantung: P1-01)
   - Kerjakan:
     - Salin `scripts/check-contrast.mjs` dan `scripts/check-color-share.mjs` dari Lampiran F. Daftarkan sebagai `check:contrast` dan `check:color-share`.
     - Tambahkan uji unit untuk fungsi `classify`, `shareOfPng`, dan `verdict` dengan gambar sintetis (komposisi ideal lulus, komposisi salah gagal, netral dan status diabaikan).
@@ -3259,6 +3259,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Buka `http://localhost:3000/api/health` dan pastikan keluar JSON `{ "status": "ok", "timestamp": "..." }`; (2) Buka `http://localhost:3000/rute-acak` dan pastikan tampil halaman 404 ramah berbahasa Indonesia; (3) Periksa sumber halaman (`Ctrl+U`) untuk memastikan `<html lang="id">` dan `<meta name="robots" content="noindex, nofollow"/>`; (4) Jalankan `npm run test` dan pastikan 13 tes lulus (termasuk `Rp1.500.000`, `14,5 m`, dan 49 kode Lampiran A).
 - Langkah berikutnya: Periksa Gerbang Fase 0, lalu awali Prompt 04 (`P1-01`, `P1-02`, Fase 1 Design System) dengan `/1allclear`.
 
+### [2026-11-26 00:46] Prompt 04 | Task: P1-01, P1-02 | Status: SELESAI
+- Dikerjakan: (P1-01) Menyalin seluruh token warna 20/40/40, netral, status, radius, `:focus-visible`, dan `prefers-reduced-motion` §7.3 ke `app/globals.css`; mengganti font di `app/layout.tsx` ke `Plus_Jakarta_Sans` (`next/font/google`, bobot 400–700, subset latin); menyelaraskan `app/page.tsx`, `app/not-found.tsx`, dan `app/error.tsx` memakai token (menghapus warna heksa bawaan templat `create-next-app` di `app/page.tsx`); membuat halaman pratinjau sementara non-produksi `app/dev/tokens/page.tsx` serta uji otomatis `tests/unit/no-raw-hex.test.ts`. (P1-02) Memasang `pngjs@7.0.0` dan `@types/pngjs@6.0.5` (whitelist §3.2); menyalin `scripts/check-contrast.mjs` dan `scripts/check-color-share.mjs` apa adanya dari Lampiran F; menambahkan `scripts/run-color-share.mjs` untuk menjalankan `check:color-share` pada argumen CLI atau `tests/e2e/__shots__/*.png`; mendaftarkan `check:contrast` dan `check:color-share` di `package.json`; membuat `tests/unit/color-share.test.ts` (uji `classify`, `shareOfPng`, `verdict` dengan PNG sintetis) dan `tests/unit/color-tokens.test.ts` (sinkronisasi `app/globals.css` ↔ `TOKENS` skrip).
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 7 file, 20/20 tes lulus dalam 1,82 s). G5 parsial sesuai fase — `npm run check:contrast`: LULUS 20/20 pasangan WCAG 2.2; `npm run check:color-share`: uji sintetis LULUS di Vitest (ideal 40/40/20 lulus, dominan orchid gagal, netral/status diabaikan), sedangkan pengukuran 5 layar nyata di `tests/e2e/__shots__/` belum diuji (tangkapan layar dibuat di P1-05); `npm run test:a11y`: belum tersedia (Playwright/axe dipasang di P1-05/P10). `npm run build` LULUS (4 rute: `/`, `/_not-found`, `/api/health`, `/dev/tokens`). Verifikasi dev server: `GET /dev/tokens` mengembalikan HTTP 200 dengan font `Plus Jakarta Sans`. Delivery Gate `antislop` (mode during): PASS (`antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`, `antislop-code`).
+- File utama: `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `app/not-found.tsx`, `app/error.tsx`, `app/dev/tokens/page.tsx`, `scripts/check-contrast.mjs`, `scripts/check-color-share.mjs`, `scripts/run-color-share.mjs`, `tests/unit/color-share.test.ts`, `tests/unit/color-tokens.test.ts`, `tests/unit/no-raw-hex.test.ts`, `package.json`, `package-lock.json`, `AGENTS.md`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Menambahkan wrapper tipis `scripts/run-color-share.mjs` agar `scripts/check-color-share.mjs` tetap persis Lampiran F sambil memungkinkan `npm run check:color-share` memindai `tests/e2e/__shots__/*.png` otomatis pada P1-05 dan P10-05; menyimpan blok `<!-- BEGIN:nextjs-agent-rules -->` yang ditambahkan otomatis oleh `next dev` ke `AGENTS.md` agar pohon kerja Git tetap bersih.
+- Hasil ukur: 20/20 uji unit lulus (1,82 s); 20/20 pasangan `check:contrast` lulus (`ink/white` 16,74:1, `ink/violet500` 4,63:1, `ink/steel500` 6,79:1, `ink/orchid500` 4,79:1, `white/violet600` 5,85:1, `white/orchid700` 7,00:1); uji sintetis `check-color-share` ideal 40,0%/40,0%/20,0% LULUS dan dominan orchid GAGAL; `check:color-share` 5 layar nyata & `test:a11y`: belum diuji.
+- Cek manual untuk pemilik: (1) Jalankan `npm run dev` lalu buka `http://localhost:3000/dev/tokens` di layar ponsel (360 px) dan laptop (1366 px) untuk memeriksa keterbacaan palet 20/40/40 dan tipografi Plus Jakarta Sans; (2) Jalankan `npm run check:contrast` dan pastikan seluruh 20 baris bertuliskan LULUS; (3) Jalankan `npm run test` dan pastikan 20 tes lulus (termasuk uji sintetis proporsi warna, sinkronisasi token CSS, dan nol heksa liar); (4) Bila puas, awali Prompt 05 (`P1-03`) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 05 (`P1-03` Komponen dasar) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3269,8 +3278,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 |---|---|---|---|---|---|---|
 | 01 | 0 | P0-01 | Audit lingkungan | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; `.git` dan G1 aktif di P0-02/P0-03 |
 | 02 | 0 | P0-02, P0-03 | Inisialisasi proyek, lint, dan CI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; CI GitHub Actions hijau (run `45664511919`) |
-| 03 | 0 | P0-04, P0-05, P0-06 | Env, halaman dasar, utilitas format | MENUNGGU | 2026-11-26 | P0-04, P0-05, P0-06 selesai & dicentang; G1 (13/13 tes) & G2 lulus; Fase 0 siap melewati Gerbang Fase 0 |
-| 04 | 1 | P1-01, P1-02 | Token warna 20/40/40 dan skrip uji | BELUM | | |
+| 03 | 0 | P0-04, P0-05, P0-06 | Env, halaman dasar, utilitas format | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 0 selesai |
+| 04 | 1 | P1-01, P1-02 | Token warna 20/40/40 dan skrip uji | MENUNGGU | 2026-11-26 | P1-01 & P1-02 selesai & dicentang; G1 (20/20 tes), check:contrast (20/20), dan build lulus |
 | 05 | 1 | P1-03 | Komponen dasar | BELUM | | |
 | 06 | 1 | P1-04 | Komponen data | BELUM | | |
 | 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | BELUM | | |
