@@ -8,6 +8,7 @@ export {
   type CardHeaderProps,
   type CardProps,
 } from "@/components/ui/card";
+export { DataTable, type DataTableColumn, type DataTableProps } from "@/components/ui/data-table";
 export { Dialog, type DialogProps } from "@/components/ui/dialog";
 export { EmptyState, type EmptyStateProps } from "@/components/ui/empty-state";
 export { ErrorState, type ErrorStateProps } from "@/components/ui/error-state";

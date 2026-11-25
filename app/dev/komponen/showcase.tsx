@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Package, Plus, Printer, ShieldAlert } from "lucide-react";
+import { Check, Layers, Package, Plus, Printer, Scissors, ShieldAlert, Wallet } from "lucide-react";
 import {
   Badge,
   Button,
@@ -9,6 +9,7 @@ import {
   CardBody,
   CardFooter,
   CardHeader,
+  DataTable,
   Dialog,
   EmptyState,
   ErrorState,
@@ -18,13 +19,116 @@ import {
   Toast,
   ToastProvider,
   useToast,
+  type DataTableColumn,
 } from "@/components/ui";
+import {
+  NumberStepper,
+  SizeMatrix,
+  StatCard,
+  StatusBadge,
+  StockPanel,
+  type StockCheckRow,
+} from "@/components/domain";
+import type { PackingLine } from "@/lib/domain/size-diff";
+import type { OrderStatus } from "@/lib/domain/status";
+import { rupiah } from "@/lib/format";
 
 const CONTOH_CATEGORY_OPTIONS = [
   { value: "kaos", label: "CONTOH Kaos Sablon" },
   { value: "korsa", label: "CONTOH Kemeja Korsa" },
   { value: "pdh", label: "CONTOH PDH" },
   { value: "pdl", label: "CONTOH PDL" },
+];
+
+type ContohOrderRow = {
+  id: string;
+  orderNumber: string;
+  customer: string;
+  qty: number;
+  status: OrderStatus;
+  deadline: string;
+};
+
+const CONTOH_TABLE_ROWS: ContohOrderRow[] = [
+  {
+    id: "1",
+    orderNumber: "CONTOH-DS-2611-0001",
+    customer: "CONTOH Himpunan SI UNIKU",
+    qty: 45,
+    status: "cutting",
+    deadline: "2026-12-05",
+  },
+  {
+    id: "2",
+    orderNumber: "CONTOH-DS-2611-0002",
+    customer: "CONTOH Komunitas Trail",
+    qty: 30,
+    status: "accepted",
+    deadline: "2026-12-09",
+  },
+  {
+    id: "3",
+    orderNumber: "CONTOH-DS-2611-0003",
+    customer: "CONTOH BEM FKOM",
+    qty: 60,
+    status: "ready_to_ship",
+    deadline: "2026-12-02",
+  },
+];
+
+const CONTOH_BULK_PACKING: PackingLine[] = [
+  { id: "m", size: "M", ordered: 10, packed: 10, productName: "CONTOH Kaos Combed 30s" },
+  { id: "l", size: "L", ordered: 10, packed: 8, productName: "CONTOH Kaos Combed 30s" },
+  { id: "xl", size: "XL", ordered: 0, packed: 2, productName: "CONTOH Kaos Combed 30s" },
+];
+
+const CONTOH_PERSONAL_PACKING: PackingLine[] = [
+  {
+    id: "p1",
+    size: "M",
+    ordered: 1,
+    packed: 0,
+    recipientLabel: "CONTOH Budi",
+    productName: "CONTOH PDH American Drill",
+  },
+  {
+    id: "p2",
+    size: "L",
+    ordered: 1,
+    packed: 2,
+    recipientLabel: "CONTOH Sari",
+    productName: "CONTOH PDH American Drill",
+  },
+  {
+    id: "p3",
+    size: "KHUSUS",
+    ordered: 1,
+    packed: 1,
+    recipientLabel: "CONTOH Raka",
+    sizeNote: "LD 118 cm, panjang lengan 64 cm",
+    productName: "CONTOH PDL Ripstop",
+  },
+];
+
+const CONTOH_STOCK_ROWS: StockCheckRow[] = [
+  {
+    materialId: "mat-1",
+    materialName: "CONTOH American Drill Navy",
+    unit: "m",
+    needed: 14,
+    available: 10,
+    shortage: 4,
+    blocksAcceptance: true,
+  },
+  {
+    materialId: "mat-2",
+    materialName: "CONTOH Kancing PDH 15mm",
+    unit: "pcs",
+    needed: 210,
+    available: 500,
+    shortage: 0,
+    blocksAcceptance: true,
+  },
 ];
 
 function ShowcaseContent() {
@@ -34,6 +138,51 @@ function ShowcaseContent() {
   const [busyDemo, setBusyDemo] = useState(false);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | undefined>(undefined);
+  const [stepperQty, setStepperQty] = useState(12);
+
+  const tableColumns: DataTableColumn<ContohOrderRow>[] = [
+    {
+      id: "orderNumber",
+      header: "Nomor Pesanan",
+      priority: "primary",
+      sortable: true,
+      sortValue: (row) => row.orderNumber,
+      cell: (row) => <span className="font-semibold tabular-nums">{row.orderNumber}</span>,
+    },
+    {
+      id: "customer",
+      header: "Pelanggan",
+      priority: "secondary",
+      sortable: true,
+      sortValue: (row) => row.customer,
+      cell: (row) => row.customer,
+    },
+    {
+      id: "qty",
+      header: "Jumlah",
+      priority: "secondary",
+      align: "right",
+      sortable: true,
+      sortValue: (row) => row.qty,
+      cellClassName: "tabular-nums",
+      cell: (row) => `${row.qty} potong`,
+    },
+    {
+      id: "status",
+      header: "Status",
+      priority: "secondary",
+      cell: (row) => <StatusBadge status={row.status} />,
+    },
+    {
+      id: "deadline",
+      header: "Tenggat",
+      priority: "tertiary",
+      sortable: true,
+      sortValue: (row) => row.deadline,
+      cellClassName: "tabular-nums",
+      cell: (row) => row.deadline,
+    },
+  ];
 
   function triggerBusy() {
     setBusyDemo(true);
@@ -307,6 +456,149 @@ function ShowcaseContent() {
             }
           />
         </div>
+
+        <section className="space-y-6 border-t border-line pt-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-steel-700">
+              Komponen Data (P1-04)
+            </p>
+            <h2 className="mt-1 text-xl font-semibold leading-7 text-ink">
+              DataTable, StatusBadge, NumberStepper, StatCard, SizeMatrix, StockPanel
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              tone="violet"
+              label="CONTOH Pesanan Aktif"
+              value="7"
+              caption="2 mendekati tenggat"
+              icon={<Layers className="h-5 w-5" />}
+            />
+            <StatCard
+              tone="steel"
+              label="CONTOH Volume Bulan Ini"
+              value="240 potong"
+              caption="Kaos, korsa, PDH, PDL"
+              icon={<Scissors className="h-5 w-5" />}
+            />
+            <StatCard
+              tone="orchid"
+              label="CONTOH Tahap Produksi"
+              value="3"
+              caption="1 potong, 2 jahit"
+              icon={<Package className="h-5 w-5" />}
+            />
+            <StatCard
+              tone="success"
+              label="CONTOH DP Settled"
+              value={rupiah(6250000)}
+              caption="Tervalidasi mutasi"
+              icon={<Wallet className="h-5 w-5" />}
+            />
+          </div>
+
+          <Card>
+            <CardHeader title="StatusBadge — Peta Status §7.10" />
+            <CardBody className="flex flex-wrap gap-2">
+              <StatusBadge status="draft" />
+              <StatusBadge status="accepted" />
+              <StatusBadge status="dp_received" />
+              <StatusBadge status="spk_issued" />
+              <StatusBadge status="cutting" />
+              <StatusBadge status="decorating" />
+              <StatusBadge status="sewing" />
+              <StatusBadge status="qc_packing" />
+              <StatusBadge status="awaiting_final_payment" />
+              <StatusBadge status="ready_to_ship" />
+              <StatusBadge status="shipped" />
+              <StatusBadge status="completed" />
+              <StatusBadge status="cancelled" />
+              <StatusBadge kind="material_hold" eta="30 Nov 2026" />
+              <StatusBadge kind="on_hold" reason="Revisi ukuran" />
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="NumberStepper — Lantai Produksi (48 px)"
+              description="Tombol − dan + minimal 48 × 48 px untuk smartphone produksi."
+            />
+            <CardBody className="flex flex-wrap items-start gap-6">
+              <NumberStepper
+                label="CONTOH Terkemas Ukuran L"
+                value={stepperQty}
+                onChange={setStepperQty}
+                min={0}
+                max={200}
+                unit="potong"
+              />
+              <NumberStepper
+                label="CONTOH Ukuran M (Galat)"
+                value={0}
+                onChange={() => {}}
+                error="Jumlah terkemas belum sesuai pesanan."
+              />
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="DataTable Responsif"
+              description="Tampil sebagai tabel di desktop dan berubah menjadi kartu di mobile (< 768 px)."
+            />
+            <CardBody>
+              <DataTable
+                rows={CONTOH_TABLE_ROWS}
+                columns={tableColumns}
+                getRowKey={(row) => row.id}
+                caption="CONTOH Daftar Pesanan"
+                searchable
+                searchPlaceholder="Cari nomor atau pelanggan..."
+                filterPredicate={(row, q) =>
+                  row.orderNumber.toLowerCase().includes(q) ||
+                  row.customer.toLowerCase().includes(q)
+                }
+              />
+            </CardBody>
+          </Card>
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <SizeMatrix
+              title="SizeMatrix — Kaos Massal (Selisih L & XL)"
+              lines={CONTOH_BULK_PACKING}
+            />
+            <SizeMatrix
+              title="SizeMatrix — PDH / PDL Personal + Ukuran KHUSUS"
+              lines={CONTOH_PERSONAL_PACKING}
+            />
+          </div>
+
+          <StockPanel
+            title="StockPanel — Kekurangan Kain 4,0 m"
+            rows={CONTOH_STOCK_ROWS}
+            onRefresh={() =>
+              notify({
+                variant: "success",
+                title: "Stok diperbarui",
+                description: "Simulasi pembaruan cek stok langsung.",
+              })
+            }
+            actions={
+              <>
+                <Button variant="secondary" size="sm">
+                  Ganti Bahan
+                </Button>
+                <Button variant="secondary" size="sm">
+                  Ubah Tenggat
+                </Button>
+                <Button variant="accent" size="sm">
+                  Ajukan Override
+                </Button>
+              </>
+            }
+          />
+        </section>
       </main>
 
       <Dialog
