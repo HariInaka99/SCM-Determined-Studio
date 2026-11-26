@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 2 (Database dan Keamanan) |
-| Prompt aktif | 09 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P2-04 (Prompt 10: Migrasi 0005 sampai 0007) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 09: P2-02 & P2-03 selesai) |
+| Prompt aktif | 10 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P2-05 (Prompt 11: Migrasi 0008 fungsi inti) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 10: P2-04 migrasi 0005 sampai 0007 selesai) |
 | Blocker | Tidak ada |
 | Langkah pemilik yang menunggu | LANGKAH PEMILIK 2 (buat akun pemilik pertama di Supabase DEV), sebelum Prompt 18 |
 
-Ringkasan: Prompt 08 disetujui via `/1allclear`. `P2-02` (migrasi `0001_foundation`, `0002_identity`) dan `P2-03` (migrasi `0003_master_data`, `0004_orders`) disalin persis §9.3, diterapkan ke Supabase DEV (`tfzkntvzutqlisnngbwe`), dan diverifikasi langsung (17 tabel public, trigger `on_auth_user_created`, fungsi `has_role`, serta 6 skenario pemicu `validate_order_item` dalam transaksi rollback). G1 (37/37 tes) lulus. Siap lanjut ke Prompt 10 (`P2-04`) setelah `/1allclear`.
+Ringkasan: Prompt 09 disetujui via `/1allclear`. `P2-04` (migrasi `0005_stock`, `0006_production_packing`, `0007_approvals_audit`) disalin persis §9.3, diterapkan ke Supabase DEV (`tfzkntvzutqlisnngbwe`), dan diverifikasi langsung (total 28 tabel public, 12 pemicu audit `trg_audit_*`, constraint tanda pergerakan stok `chk_movement_sign`, dan indeks unik reservasi aktif `uq_reservation_active`). G1 (37/37 tes) lulus. Siap lanjut ke Prompt 11 (`P2-05`) setelah `/1allclear`.
 
 ---
 
@@ -2591,7 +2591,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Semua tabel §9 ada.
     - Pesanan dengan ukuran di luar daftar atau personalisasi pada kaos ditolak oleh pemicu.
 
-- [ ] **P2-04 Migrasi 0005 sampai 0007** (ukuran M; bergantung: P2-03)
+- [x] **P2-04 Migrasi 0005 sampai 0007** (ukuran M; bergantung: P2-03)
   - Kerjakan:
     - Salin 0005 (stok), 0006 (produksi, paket, pembayaran, pengiriman), 0007 (persetujuan, audit).
     - Periksa constraint tanda pergerakan stok dan indeks unik reservasi aktif.
@@ -3317,6 +3317,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Buka Supabase Dashboard → **Database > Tables** (schema `public`) dan pastikan 17 tabel (dari `studio_settings`, `profiles`, `user_roles` sampai `orders`, `order_items`, `design_files`) tampil tanpa data uji tertinggal; (2) Jalankan `npx supabase migration list --remote` dan pastikan 4 migrasi (`20261105000100` sampai `20261105000400`) cocok antara kolom Local dan Remote; (3) Pastikan tidak ada perubahan isi SQL dibandingkan §9.3; (4) Awali Prompt 10 (`P2-04` — Migrasi 0005 sampai 0007) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 10 (`P2-04` — Migrasi 0005 sampai 0007) dengan `/1allclear`.
 
+### [2026-11-26 11:51] Prompt 10 | Task: P2-04 | Status: SELESAI
+- Dikerjakan: Menyalin persis SQL §9.3 tanpa perubahan ke 3 berkas migrasi di `supabase/migrations/`: `20261105000500_0005_stock.sql`, `20261105000600_0006_production_packing.sql`, dan `20261105000700_0007_approvals_audit.sql`. Mendorong ketiga migrasi ke Supabase DEV (`tfzkntvzutqlisnngbwe`) via `npx supabase db push --remote --yes`, lalu memverifikasi langsung dalam transaksi `BEGIN ... ROLLBACK`: 11 tabel baru (total 28 tabel public), 12 pemicu audit `trg_audit_*` aktif dan menulis ke `audit_logs`, constraint `chk_movement_sign` (tolak `purchase_in` negatif, `cutting_out` tanpa `order_id`, dan `adjustment` tanpa `reason`; terima `purchase_in` positif), serta indeks unik `uq_reservation_active` (tolak dua reservasi `active` untuk `(order_id, material_id)` yang sama; izinkan `released`).
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 13 file, 37/37 tes lulus dalam 6,47 s). G3: penerapan & verifikasi transaksi rollback di Supabase DEV (`tfzkntvzutqlisnngbwe`, Postgres 17.12) LULUS (7/7 migrasi tersinkron di `supabase migration list --remote`, 28 tabel public terverifikasi, semua assertion constraint/indeks/trigger lulus); `npm run db:test:pg` keluar bersih dengan pesan `psql` belum terpasang; jalur Docker `db:reset && db:test`: belum diuji.
+- File utama: `supabase/migrations/20261105000500_0005_stock.sql`, `supabase/migrations/20261105000600_0006_production_packing.sql`, `supabase/migrations/20261105000700_0007_approvals_audit.sql`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Tidak ada keputusan baru; verifikasi dijalankan dalam transaksi rollback di DEV seperti pada Prompt 09.
+- Hasil ukur: 7/7 migrasi terpasang di DEV; 28 tabel public terverifikasi; 12/12 pemicu audit aktif; seluruh assertion `chk_movement_sign` dan `uq_reservation_active` lulus; 37/37 uji unit lulus (6,47 s); Docker/psql lokal: belum diuji.
+- Cek manual untuk pemilik: (1) Buka Supabase Dashboard → **Database > Tables** dan pastikan jumlah tabel public kini **28 tabel** (bertambah `stock_movements`, `stock_reservations`, `stock_counts`, `production_stage_logs`, `packages`, `package_items`, `packing_checks`, `payments`, `shipments`, `approvals`, `audit_logs`); (2) Buka **Database > Triggers** dan pastikan 12 pemicu `trg_audit_*` terpasang; (3) Jalankan `npx supabase migration list --remote` dan pastikan 7 migrasi (`20261105000100` sampai `20261105000700`) sinkron Local dan Remote; (4) Awali Prompt 11 (`P2-05` — Migrasi 0008 fungsi inti) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 11 (`P2-05` — Migrasi 0008 fungsi inti) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3333,8 +3342,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 06 | 1 | P1-04 | Komponen data | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 1 selesai (+ perbaikan print:hidden `f2b5302`) |
 | 08 | 2 | P2-00, P2-01 | Supabase DEV dan init CLI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 09 | 2 | P2-02, P2-03 | Migrasi 0001 sampai 0004 | MENUNGGU | 2026-11-26 | P2-02 & P2-03 selesai & dicentang; 4 migrasi pushed & terverifikasi di DEV (17 tabel, trigger & pemicu item lulus), G1 (37/37) lulus |
-| 10 | 2 | P2-04 | Migrasi 0005 sampai 0007 | BELUM | | |
+| 09 | 2 | P2-02, P2-03 | Migrasi 0001 sampai 0004 | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 10 | 2 | P2-04 | Migrasi 0005 sampai 0007 | MENUNGGU | 2026-11-26 | P2-04 selesai & dicentang; 7/7 migrasi pushed & terverifikasi di DEV (28 tabel, 12 pemicu audit, constraint stok & reservasi lulus), G1 (37/37) lulus |
 | 11 | 2 | P2-05 | Migrasi 0008: fungsi inti | BELUM | | |
 | 12 | 2 | P2-06 | Migrasi 0009: stok dan persetujuan | BELUM | | |
 | 13 | 2 | P2-07 | Migrasi 0010: alur | BELUM | | |
