@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 2 (Database dan Keamanan) |
-| Prompt aktif | 14 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P2-09 (Prompt 15: Uji SQL Lampiran F — 119 assertion) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 14: P2-08 migrasi 0011 sampai 0015 selesai) |
+| Prompt aktif | 15 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P2-10, P2-11 (Prompt 16: Tipe TypeScript Supabase, pembungkus RPC, dan uji konkurensi/kedaluwarsa di DEV) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 15: P2-09 uji SQL 119 assertion & konkurensi 8 serentak lulus) |
 | Blocker | Tidak ada |
 | Langkah pemilik yang menunggu | LANGKAH PEMILIK 2 (buat akun pemilik pertama di Supabase DEV), sebelum Prompt 18 |
 
-Ringkasan: Prompt 13 disetujui via `/1allclear`. `P2-08` selesai dan dicentang: seluruh 15 migrasi (`0001` sampai `0015`) terpasang dan tersinkron di Supabase DEV (`tfzkntvzutqlisnngbwe`). Terverifikasi langsung: 28/28 tabel public ber-RLS (`tabel_tanpa_rls = 0`), 6 view aktif, 0 fungsi public untuk `anon`, schema `private` dan fungsi pemicu tertutup, data referensi terisi (`studio_settings: 1`, `status_transitions: 27`, `product_categories: 4`), `pg_cron` aktif (`release-expired-reservations` setiap 30 menit), serta bucket privat `design-thumbnails` (batas 2 MB + 3 kebijakan RLS). G1 (37/37 tes) lulus. Siap lanjut ke Prompt 15 (`P2-09`) setelah `/1allclear`.
+Ringkasan: Prompt 14 disetujui via `/1allclear`. `P2-09` selesai dan dicentang: port skenario T01 sampai T24 disimpan ke `supabase/tests/t01_t24_flow.test.sql` (mempertahankan seluruh 119 nama assertion Lampiran F) dan dihubungkan ke `scripts/db-test-dev.mjs` + `scripts/db-test-pg.mjs`. Gate G3 (`npm run db:test:pg`) lulus penuh pada Supabase DEV: **119/119 assertion lulus (0 gagal)** dan **konkurensi 8 penerimaan serentak lulus (tepat 3 diterima, 5 ditolak, total reservasi 9 m)**. G1 (39/39 tes) lulus. Siap lanjut ke Prompt 16 (`P2-10`, `P2-11`) setelah `/1allclear`.
 
 ---
 
@@ -2631,7 +2631,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Anon tidak dapat mengeksekusi fungsi public mana pun.
     - Bucket `design-thumbnails` privat dan kebijakannya aktif di DEV.
 
-- [ ] **P2-09 Uji SQL (port Lampiran F)** (ukuran L; bergantung: P2-08)
+- [x] **P2-09 Uji SQL (port Lampiran F)** (ukuran L; bergantung: P2-08)
   - Kerjakan:
     - Pindahkan skenario T01 sampai T24 di Lampiran F menjadi uji pgTAP di `supabase/tests/` (atau pertahankan skrip `t.ok` di `tests/sql/` untuk `db:test:pg`). Pertahankan nama assertion.
     - Jalankan G3. Laporkan jumlah assertion lulus.
@@ -3362,6 +3362,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Seluruh pemeriksaan CLI (`supabase migration list --remote` 15/15, verifikasi RLS 28/28, hak anon 0, `cron.job`, dan bucket `design-thumbnails`) sudah dijalankan otomatis dan lulus semua; (2) Opsional: buka Supabase Dashboard → **Storage** untuk melihat bucket privat `design-thumbnails`, dan **Database > Tables** untuk melihat tanda RLS aktif pada seluruh 28 tabel; (3) Awali Prompt 15 (`P2-09` — Uji SQL) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 15 (`P2-09` — Uji SQL port Lampiran F) dengan `/1allclear`.
 
+### [2026-11-26 13:00] Prompt 15 | Task: P2-09 | Status: SELESAI
+- Dikerjakan: Memindahkan seluruh skenario T01 sampai T24 (119 assertion, nama assertion persis Lampiran F) ke `supabase/tests/t01_t24_flow.test.sql` (sambil mempertahankan sumber `tests/sql/00_setup.sql` sampai `03_flow3.sql`), membangun runner otomatis `scripts/db-test-dev.mjs` (menjalankan seluruh 119 assertion dalam savepoint rollback `pg_temp.run_scm_t01_t24` + uji konkurensi 8 penerimaan serentak pada stok 10 m, 3 m/pesanan beserta pembersihan otomatis), menghubungkan `scripts/db-test-pg.mjs` agar otomatis menjalankan `scripts/db-test-dev.mjs` pada proyek Supabase DEV ter-link bila `psql` lokal tidak tersedia, serta menambahkan uji unit `tests/unit/sql-suite.test.ts` yang memverifikasi tepat 119 nama assertion unik (`T01a` sampai `T24e`).
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 14 file, 39/39 tes lulus dalam 3,61 s). G3 (`npm run db:test:pg` pada Supabase DEV `tfzkntvzutqlisnngbwe`, Postgres 17.12): LULUS PENUH — **119/119 assertion T01 sampai T24 lulus (0 gagal)** dan **konkurensi 8 penerimaan serentak lulus (`diterima=3`, `ditolak=5`, `total_reservasi=9 m`)**; database DEV terverifikasi kembali bersih (0 pesanan/pelanggan/bahan/stok/pengguna sisa, `waste_percent = 5.00`, 15/15 migrasi sinkron). Jalur Docker `db:reset && db:test`: belum diuji (Docker Desktop tidak terpasang).
+- File utama: `supabase/tests/t01_t24_flow.test.sql`, `scripts/db-test-dev.mjs`, `scripts/db-test-pg.mjs`, `tests/unit/sql-suite.test.ts`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Bila `psql` lokal tidak tersedia, `npm run db:test:pg` otomatis mengeksekusi seluruh 119 assertion dalam savepoint rollback plus uji 8 konkurensi pada Supabase DEV ter-link agar Gate G3 tetap berjalan nyata dan terukur tanpa memerlukan Docker.
+- Hasil ukur: 119/119 assertion T01–T24 lulus (0 gagal); konkurensi 8 serentak pada stok 10 m (3 m/pesanan): `diterima=3`, `ditolak=5`, `total_reservasi=9 m`; 39/39 uji unit lulus (3,61 s); 15/15 migrasi sinkron di DEV; Docker lokal: belum diuji.
+- Cek manual untuk pemilik: (1) Seluruh 119 assertion T01–T24, uji konkurensi 8 serentak, pemeriksaan kebersihan DEV, dan `supabase migration list --remote` sudah dijalankan otomatis dan lulus semua; (2) Awali Prompt 16 (`P2-10`, `P2-11` — penutup Fase 2: tipe TypeScript, `lib/rpc.ts`, dan `tests/sql/concurrency.mjs` + uji kedaluwarsa di DEV) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 16 (`P2-10`, `P2-11` — penutup Fase 2) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3383,8 +3392,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 11 | 2 | P2-05 | Migrasi 0008: fungsi inti | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 12 | 2 | P2-06 | Migrasi 0009: stok dan persetujuan | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 13 | 2 | P2-07 | Migrasi 0010: alur | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 14 | 2 | P2-08 | Migrasi 0011 sampai 0015 | MENUNGGU | 2026-11-26 | P2-08 selesai & dicentang; 15/15 migrasi sinkron di DEV (28/28 RLS, 0 fungsi anon, pg_cron & bucket privat aktif), G1 (37/37) lulus |
-| 15 | 2 | P2-09 | Uji SQL | BELUM | | |
+| 14 | 2 | P2-08 | Migrasi 0011 sampai 0015 | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 15 | 2 | P2-09 | Uji SQL | MENUNGGU | 2026-11-26 | P2-09 selesai & dicentang; G3 lulus 119/119 assertion T01–T24 (0 gagal) + konkurensi 8 serentak (3 diterima, 5 ditolak, 9 m), G1 (39/39) lulus |
 | 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | BELUM | | |
 | 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | BELUM | | |
 | 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | BELUM | | |
