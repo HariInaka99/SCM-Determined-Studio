@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 2 (Database dan Keamanan) |
-| Prompt aktif | 13 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P2-08 (Prompt 14: Migrasi 0011 sampai 0015 — view, RLS, referensi, cron, storage) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 13: P2-07 migrasi 0010 alur selesai) |
+| Prompt aktif | 14 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P2-09 (Prompt 15: Uji SQL Lampiran F — 119 assertion) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 14: P2-08 migrasi 0011 sampai 0015 selesai) |
 | Blocker | Tidak ada |
 | Langkah pemilik yang menunggu | LANGKAH PEMILIK 2 (buat akun pemilik pertama di Supabase DEV), sebelum Prompt 18 |
 
-Ringkasan: Prompt 12 disetujui via `/1allclear`. `P2-07` (migrasi `0010_functions_flow`) disalin persis §9.3, diterapkan ke Supabase DEV (`tfzkntvzutqlisnngbwe`), dan diverifikasi langsung (10/10 migrasi sinkron, 18 fungsi alur + pemicu `trg_guard_last_owner`, alur penuh `draft` sampai `completed`, `PACKING_MISMATCH` tersimpan di `packing_checks` tanpa exception, hold/release, pelepasan reservasi kedaluwarsa, serta perlindungan `LAST_OWNER` dan `CANNOT_DEACTIVATE_SELF` dalam transaksi rollback). G1 (37/37 tes) lulus. Siap lanjut ke Prompt 14 (`P2-08`) setelah `/1allclear`.
+Ringkasan: Prompt 13 disetujui via `/1allclear`. `P2-08` selesai dan dicentang: seluruh 15 migrasi (`0001` sampai `0015`) terpasang dan tersinkron di Supabase DEV (`tfzkntvzutqlisnngbwe`). Terverifikasi langsung: 28/28 tabel public ber-RLS (`tabel_tanpa_rls = 0`), 6 view aktif, 0 fungsi public untuk `anon`, schema `private` dan fungsi pemicu tertutup, data referensi terisi (`studio_settings: 1`, `status_transitions: 27`, `product_categories: 4`), `pg_cron` aktif (`release-expired-reservations` setiap 30 menit), serta bucket privat `design-thumbnails` (batas 2 MB + 3 kebijakan RLS). G1 (37/37 tes) lulus. Siap lanjut ke Prompt 15 (`P2-09`) setelah `/1allclear`.
 
 ---
 
@@ -2622,7 +2622,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Alur penuh dari draf sampai selesai berjalan lewat fungsi.
     - Pengemasan salah mengembalikan `PACKING_MISMATCH` dan tetap menyimpan satu catatan.
 
-- [ ] **P2-08 Migrasi 0011 sampai 0015** (ukuran L; bergantung: P2-07)
+- [x] **P2-08 Migrasi 0011 sampai 0015** (ukuran L; bergantung: P2-07)
   - Kerjakan:
     - Salin 0011 (view), 0012 (RLS dan grant), 0013 (referensi), 0014 (cron), 0015 (storage).
     - 0014 dan 0015 hanya dijalankan di Supabase (bukan stub). Aktifkan ekstensi pg_cron sesuai dokumentasi Supabase terbaru.
@@ -3353,6 +3353,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Seluruh pemeriksaan CLI (`supabase migration list --remote`, daftar 18 fungsi, dan uji alur penuh dalam rollback) sudah dijalankan otomatis dan lulus semua; (2) Opsional: tinjau daftar fungsi di Supabase Dashboard → **Database > Functions**; (3) Awali Prompt 14 (`P2-08` — Migrasi 0011 sampai 0015: view, RLS & grant, referensi, cron, storage) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 14 (`P2-08` — Migrasi 0011 sampai 0015) dengan `/1allclear`.
 
+### [2026-11-26 12:34] Prompt 14 | Task: P2-08 | Status: SELESAI
+- Dikerjakan: Menyalin persis SQL §9.3.11–§9.4 tanpa perubahan ke 5 berkas migrasi penutup di `supabase/migrations/`: `20261105001100_0011_views.sql` (6 view), `20261105001200_0012_rls_grants.sql` (RLS, kebijakan, pencabutan hak anon/append-only, grant eksplisit), `20261105001300_0013_reference_data.sql` (`studio_settings`, 27 transisi status, 4 kategori produk awal), `20261105001400_0014_cron.sql` (`pg_cron` + jadwal `release-expired-reservations`), dan `20261105001500_0015_storage.sql` (bucket privat `design-thumbnails` 2 MB + 3 kebijakan RLS `thumb_*`). Mendorong seluruh 5 migrasi ke Supabase DEV (`tfzkntvzutqlisnngbwe`) via `npx supabase db push --remote --yes`, memastikan sinkronisasi 15/15 lewat `npx supabase migration list --remote`, dan menjalankan kueri pemeriksaan read-only atas RLS, hak anon, schema `private`, fungsi pemicu, data referensi, `cron.job`, dan `storage.buckets`/`pg_policies`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 13 file, 37/37 tes lulus dalam 4,45 s). G3: penerapan & verifikasi di Supabase DEV (`tfzkntvzutqlisnngbwe`, Postgres 17.12) LULUS (15/15 migrasi sinkron; 28/28 tabel public ber-RLS / `tabel_tanpa_rls = 0`; `fungsi_public_untuk_anon = 0`; `anon_private_usage = false`; `auth_private_usage = false`; `auth_exec_log_audit = false`; `auth_exec_guard_owner = false`; `rows_studio_settings = 1`; `rows_status_transitions = 27`; `rows_product_categories = 4`; `cron_active_jobs = 1` jadwal `*/30 * * * *`; `bucket_is_public = false`, `bucket_size_limit = 2097152`, `storage_thumb_policies = 3`); `npm run db:test:pg` keluar bersih dengan pesan `psql` belum terpasang; uji unggah file nyata 3 MB & peran via Storage API: belum diuji (menunggu akun uji di P2-09/P3); jalur Docker `db:reset && db:test`: belum diuji.
+- File utama: `supabase/migrations/20261105001100_0011_views.sql`, `supabase/migrations/20261105001200_0012_rls_grants.sql`, `supabase/migrations/20261105001300_0013_reference_data.sql`, `supabase/migrations/20261105001400_0014_cron.sql`, `supabase/migrations/20261105001500_0015_storage.sql`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Tidak ada keputusan baru; seluruh SQL `0011`–`0015` (termasuk `pg_cron` dan kebijakan `storage.objects`) berjalan persis apa adanya di Supabase DEV tanpa modifikasi.
+- Hasil ukur: 15/15 migrasi sinkron di DEV; `tabel_tanpa_rls = 0` dari 28 tabel; `fungsi_public_untuk_anon = 0`; 6 view aktif; 1 job `pg_cron` aktif (`*/30 * * * *`); bucket `design-thumbnails` privat 2 MB + 3 kebijakan RLS; 37/37 uji unit lulus (4,45 s).
+- Cek manual untuk pemilik: (1) Seluruh pemeriksaan CLI (`supabase migration list --remote` 15/15, verifikasi RLS 28/28, hak anon 0, `cron.job`, dan bucket `design-thumbnails`) sudah dijalankan otomatis dan lulus semua; (2) Opsional: buka Supabase Dashboard → **Storage** untuk melihat bucket privat `design-thumbnails`, dan **Database > Tables** untuk melihat tanda RLS aktif pada seluruh 28 tabel; (3) Awali Prompt 15 (`P2-09` — Uji SQL) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 15 (`P2-09` — Uji SQL port Lampiran F) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3373,8 +3382,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 10 | 2 | P2-04 | Migrasi 0005 sampai 0007 | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 11 | 2 | P2-05 | Migrasi 0008: fungsi inti | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 12 | 2 | P2-06 | Migrasi 0009: stok dan persetujuan | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 13 | 2 | P2-07 | Migrasi 0010: alur | MENUNGGU | 2026-11-26 | P2-07 selesai & dicentang; 10/10 migrasi sinkron di DEV, 18 fungsi & 7 skenario alur penuh lulus, G1 (37/37) lulus |
-| 14 | 2 | P2-08 | Migrasi 0011 sampai 0015 | BELUM | | |
+| 13 | 2 | P2-07 | Migrasi 0010: alur | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 14 | 2 | P2-08 | Migrasi 0011 sampai 0015 | MENUNGGU | 2026-11-26 | P2-08 selesai & dicentang; 15/15 migrasi sinkron di DEV (28/28 RLS, 0 fungsi anon, pg_cron & bucket privat aktif), G1 (37/37) lulus |
 | 15 | 2 | P2-09 | Uji SQL | BELUM | | |
 | 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | BELUM | | |
 | 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | BELUM | | |
