@@ -90,14 +90,14 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 
 | Item | Nilai |
 |---|---|
-| Fase aktif | Fase 3 (Autentikasi dan Pengguna — selesai, menunggu Gerbang Fase 3 & `/1allclear` untuk masuk Fase 4) |
-| Prompt aktif | 18–19 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P4-01, P4-02 (Prompt 20, Fase 4: Master Data — Pengaturan studio dan kategori) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 18 & 19: P3-03, P3-04, P3-05 selesai; Fase 3 tuntas) |
+| Fase aktif | Fase 4 (Master Data) |
+| Prompt aktif | 20 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P4-03 (Prompt 21: Produk dan kebutuhan kain per ukuran) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 20: P4-01 & P4-02 selesai) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Verifikasi Gerbang Fase 3 (login pemilik pertama, cek `/master/pengguna` & `/profil`) sebelum Prompt 20 |
+| Langkah pemilik yang menunggu | Cek manual `/master/pengaturan` dan `/master/kategori` sebelum Prompt 21 |
 
-Ringkasan: Seluruh task Fase 3 (`P3-01` sampai `P3-05`) selesai dan dicentang. `scripts/bootstrap-owner.sql` dibuat dan 1 akun pemilik aktif terverifikasi di DEV (`pemilik_aktif = 1`, `e2e_leftovers = 0`). Halaman `/master/pengguna` (buat akun dengan sandi sementara acak, peran jamak, aktif/nonaktif via `set_user_active`, reset sandi, galat `LAST_OWNER` & `CANNOT_DEACTIVATE_SELF`), halaman `/profil` (ubah nama, telepon, sandi sendiri), serta penjaga `<RoleGuard>` pada seluruh 25 rute §11 lulus G1 (51/51 tes), G2 (33 rute + `ƒ Proxy`, 0 secret di `.next/static`), G4 (12/12 E2E Playwright termasuk 100/100 cek matriks rute), dan G5 (20/20 kontras, steel 38,9% / violet 43,0% / orchid 18,1%). Siap melewati Gerbang Fase 3 dan masuk Fase 4 setelah `/1allclear`.
+Ringkasan: Gerbang Fase 3 (`18` & `19`) disetujui via `/1allclear`. `P4-01` (halaman `/master/pengaturan`: identitas studio, rekening BCA & Mandiri, persen DP, buangan kain, masa reservasi, toleransi opname, pemeriksa kedua, penanda `default, belum dikonfirmasi pemilik`, validasi Zod + constraint DB `23514`, serta tampilan riwayat `audit_logs`) dan `P4-02` (halaman `/master/kategori`: daftar kategori, penyunting ukuran terurut Naik/Turun/Hapus/Tambah, penjelasan ukuran `KHUSUS` otomatis, personalisasi PDH/PDL, penolakan `recipient_label` pada Kaos Sablon) selesai dan dicentang. G1 (56/56 tes), G2 (33 rute + `ƒ Proxy`, 0 secret klien), E2E P4-01/P4-02 (3/3 lulus), dan G5 (20/20 kontras, 3/3 `test:a11y`, steel 38,9% / violet 43,0% / orchid 18,1%) lulus. Siap lanjut ke Prompt 21 (`P4-03`) setelah `/1allclear`.
 
 ---
 
@@ -2698,7 +2698,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
 
 ### Fase 4. Master Data
 
-- [ ] **P4-01 Pengaturan studio** (ukuran M; bergantung: P3-05)
+- [x] **P4-01 Pengaturan studio** (ukuran M; bergantung: P3-05)
   - Kerjakan:
     - Halaman `/master/pengaturan` (pemilik): nama studio, WhatsApp, alamat, rekening (BCA dan Mandiri: bank, nomor, atas nama), persen DP, persen buangan kain, hari kedaluwarsa reservasi, toleransi opname, pemeriksa kedua.
     - Validasi Zod sesuai constraint tabel (`dp_percent` 1 sampai 100, `waste_percent` 0 sampai 50). Nilai awal ditandai 'default, belum dikonfirmasi pemilik'.
@@ -2706,7 +2706,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Perubahan tersimpan dan tercatat di audit log.
     - Nilai di luar batas ditolak di form dan di database.
 
-- [ ] **P4-02 Kategori dan ukuran** (ukuran M; bergantung: P4-01)
+- [x] **P4-02 Kategori dan ukuran** (ukuran M; bergantung: P4-01)
   - Kerjakan:
     - Halaman `/master/kategori`: daftar kategori (Kaos Sablon, Kemeja Korsa, PDH, PDL), ukuran baku (`size_options`), personalisasi (`supports_personalization`), aktif atau tidak, urutan.
     - Penyunting ukuran sebagai daftar yang dapat diurutkan; ukuran `KHUSUS` dijelaskan sebagai opsi otomatis bila produk punya spesifikasinya.
@@ -3398,6 +3398,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan login di `http://localhost:3000/masuk` memakai akun pemilik pertama Anda → pastikan masuk ke `/dasbor` dengan 5 menu pemilik; (2) Buka `/master/pengguna` (dari menu Master → Pengguna), coba buat akun staf atau coba nonaktifkan akun sendiri (harus ditolak `"Anda tidak dapat menonaktifkan akun sendiri."`); (3) Klik nama akun Anda di kanan atas untuk membuka `/profil` dan coba perbarui nama/telepon; (4) Bila Gerbang Fase 3 lolos dan puas, awali Prompt 20 (`P4-01`, `P4-02` — Fase 4 Master Data) dengan `/1allclear`.
 - Langkah berikutnya: Verifikasi Gerbang Fase 3, lalu awali Prompt 20 (`P4-01`, `P4-02` — Fase 4 Master Data) dengan `/1allclear`.
 
+### [2026-11-26 21:44] Prompt 20 | Task: P4-01, P4-02 | Status: SELESAI
+- Dikerjakan: (P4-01) Membangun `lib/validation/master.ts` (skema Zod `studioSettingsSchema`, `bankAccountSchema`, `createCategorySchema`, `updateCategorySchema`, helper `reorderList`, `slugifyCategoryName`, `parseBankAccounts`), memperbarui `lib/messages.ts` dengan pesan `MESSAGES.master`, membuat subnavigasi `components/domain/master-nav.tsx`, dan membangun halaman `/master/pengaturan` (`page.tsx`, `actions.ts`, `settings-client.tsx`) untuk identitas studio, rekening BCA dan Mandiri (`TODO(pemilik)` bila kosong), persen DP (1–100), buangan kain (0–50), kedaluwarsa reservasi (1–60), toleransi opname (0–100), pemeriksa kedua, penanda `default, belum dikonfirmasi pemilik` sampai pemilik menyimpan perubahan nyata, serta panel 5 entri terakhir `audit_logs`. (P4-02) Membangun halaman `/master/kategori` (`page.tsx`, `actions.ts`, `categories-client.tsx`, `size-list-editor.tsx`) untuk mengelola 4 kategori awal (`Kaos Sablon`, `Kemeja Korsa`, `PDH`, `PDL`) serta tambah kategori baru, penyunting ukuran baku yang dapat diurutkan (Naik/Turun/Hapus/Tambah dengan target sentuh 48 px), penjelasan ukuran `KHUSUS` otomatis (dan penolakan memasukkannya ke ukuran baku), pengaturan personalisasi (`supports_personalization`), status aktif, dan urutan kategori. Menambahkan uji unit `tests/unit/master-settings-categories.test.ts` dan uji E2E `tests/e2e/master-settings-categories.spec.ts`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 18 file, 56/56 tes lulus dalam 7,14 s). G2 LULUS (`npm run build`: 33 rute + `ƒ Proxy`, `0` kemunculan `service_role|SUPABASE_SECRET` di `.next/static`). E2E P4-01 & P4-02 (`tests/e2e/master-settings-categories.spec.ts`): **3/3 tes Playwright lulus** (penolakan nilai luar batas di form & constraint DB `23514`, simpan & catat `audit_logs`, ubah ukuran & personalisasi PDH, penolakan `recipient_label` pada Kaos dengan `INVALID_ITEM:PERSONALIZATION`, serta 0 pelanggaran axe & 0 overflow di 1366 px dan 360 px pada `/master/pengaturan` dan `/master/kategori`). G5 LULUS (`check:contrast`: 20/20 lulus; `test:a11y`: 3/3 lulus; `check:color-share`: rata-rata steel 38,9%, violet 43,0%, orchid 18,1% — LULUS). Kebersihan DEV terverifikasi: `e2e_leftovers = 0`, `dp_percent = 50`, `waste_percent = 5.00`, `kaos_pers = false`, `pdh_pers = true`, `products_count = 0`, `customers_count = 0`. Delivery Gate `antislop` (mode during): PASS pada `/master/pengaturan`, `/master/kategori`, `SizeListEditor`, dan `MasterNav`.
+- File utama: `lib/messages.ts`, `lib/validation/master.ts`, `components/domain/master-nav.tsx`, `app/(app)/master/pengaturan/*`, `app/(app)/master/kategori/*`, `tests/unit/master-settings-categories.test.ts`, `tests/e2e/master-settings-categories.spec.ts`, `tests/e2e/a11y-and-shots.spec.ts`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: (1) Status konfirmasi pemilik pada `studio_settings` dideteksi dari keberadaan entri `UPDATE` di `audit_logs` milik aktor aktif di `profiles` (tanpa menambah kolom baru dan tanpa menyentuh tabel append-only `audit_logs`); (2) Slot kosong template `BCA` dan `Mandiri` diabaikan saat simpan bila nomor & atas nama belum diisi, sementara baris parsial ditolak oleh validasi Zod; (3) Batas waktu tes pertama `tests/e2e/a11y-and-shots.spec.ts` dinaikkan ke 180 s agar tahan terhadap latensi jaringan 10 halaman × `axe`.
+- Hasil ukur: 56/56 uji unit lulus (7,14 s); 3/3 E2E P4-01/P4-02 lulus (2,4 m); 3/3 `test:a11y` lulus (3,5 m); 20/20 kontras lulus; proporsi warna 38,9% steel / 43,0% violet / 18,1% orchid (LULUS); 0 kemunculan `service_role|SUPABASE_SECRET` di `.next/static`; DEV bersih pasca-uji.
+- Cek manual untuk pemilik: (1) Jalankan `npm run dev`, login sebagai pemilik, lalu klik menu **Master** → tab **Pengaturan** (`/master/pengaturan`): pastikan tampil badge kuning `default, belum dikonfirmasi pemilik`, coba isi Persen DP `120` lalu klik Simpan (harus ditolak di form), kemudian masukkan nilai valid dan klik **Simpan Pengaturan Studio** → pastikan status berubah menjadi `Terkonfirmasi pemilik` dan muncul entri baru di **Riwayat Perubahan Terakhir (Audit Log)**; (2) Pindah ke tab **Kategori** (`/master/kategori`): pastikan 4 kategori awal (`Kaos Sablon`, `Kemeja Korsa`, `PDH`, `PDL`) tampil dengan PDH & PDL berstatus `Personalisasi aktif` dan Kaos Sablon berstatus `Massal (tolak nama penerima)`; (3) Klik **Ubah** pada `PDH`, coba tambahkan `KHUSUS` (harus ditolak dengan penjelasan otomatis), lalu coba tambah/geser ukuran baku dan simpan; (4) Cek tampilan kedua halaman di layar sempit (360 px) untuk memastikan tombol geser ukuran mudah ditekan dan tidak ada geser horizontal; (5) Bila puas, awali Prompt 21 (`P4-03` — Produk dan kebutuhan kain per ukuran) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 21 (`P4-03` — Produk dan kebutuhan kain per ukuran) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3423,9 +3432,9 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 15 | 2 | P2-09 | Uji SQL | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 2 selesai |
 | 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | MENUNGGU | 2026-11-26 | P3-03 & P3-04 selesai & dicentang (digabung dengan Prompt 19); bootstrap pemilik aktif = 1, `/master/pengguna` lulus G1+G2+G4 |
-| 19 | 3 | P3-05 | Profil dan uji izin UI | MENUNGGU | 2026-11-26 | P3-05 selesai & dicentang; `/profil` + 25 rute `<RoleGuard>` + 12/12 E2E (100/100 cek matriks rute) + G5 lulus; Fase 3 siap Gerbang Fase 3 |
-| 20 | 4 | P4-01, P4-02 | Pengaturan studio dan kategori | BELUM | | |
+| 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` (+ perbaikan UX `149edbf`) |
+| 19 | 3 | P3-05 | Profil dan uji izin UI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 3 selesai |
+| 20 | 4 | P4-01, P4-02 | Pengaturan studio dan kategori | MENUNGGU | 2026-11-26 | P4-01 & P4-02 selesai & dicentang; `/master/pengaturan` + `/master/kategori` lulus G1 (56/56), G2, E2E (3/3), dan G5 (20/20 kontras, 3/3 a11y, 38,9/43,0/18,1) |
 | 21 | 4 | P4-03 | Produk dan kebutuhan kain per ukuran | BELUM | | |
 | 22 | 4 | P4-04 | Bahan, pengganti, konsumsi | BELUM | | |
 | 23 | 4 | P4-05, P4-06 | Pelanggan dan kesiapan data | BELUM | | |
