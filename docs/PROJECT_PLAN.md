@@ -90,14 +90,14 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 
 | Item | Nilai |
 |---|---|
-| Fase aktif | Fase 1 (Design System — selesai, menunggu Gerbang Fase 1 & `/1allclear` untuk masuk Fase 2) |
-| Prompt aktif | 07 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P2-00, P2-01 (Prompt 08, Fase 2: Database dan Keamanan — didahului LANGKAH PEMILIK 1) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 07: P1-05 & P1-06 selesai; Fase 1 tuntas, G5 penuh lulus) |
-| Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Verifikasi Gerbang Fase 1 (3 peran, cetak A4, angka 20/40/40) lalu kerjakan **LANGKAH PEMILIK 1** (buat project Supabase DEV & `.env.local`) sebelum Prompt 08 |
+| Fase aktif | Fase 2 (Database dan Keamanan) |
+| Prompt aktif | 08 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P2-02, P2-03 (Prompt 09: Migrasi 0001 sampai 0004) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 08: P2-00 & P2-01 selesai) |
+| Blocker | Tidak ada (catatan: Docker Desktop & PostgreSQL 16 lokal belum terpasang, sehingga jalur uji SQL lokal `db:test:pg` memberi pesan jelas; migrasi dapat diuji/push ke project DEV `tfzkntvzutqlisnngbwe`) |
+| Langkah pemilik yang menunggu | LANGKAH PEMILIK 2 (buat akun pemilik pertama di Supabase DEV), sebelum Prompt 18 |
 
-Ringkasan: Seluruh task Fase 1 (`P1-01` sampai `P1-06`) selesai dan dicentang. Shell aplikasi per peran (`AppShell`), seluruh rute placeholder §11 (32 rute terkompilasi, 0 rute `/dev/*`), kerangka cetak A4 (`PrintSheet` + CSS `@media print`), dan G5 penuh lulus (`check:contrast` 20/20, `test:a11y` 12/12 axe WCAG 2.2 AA + peran + print media, `check:color-share` rata-rata 5 layar × 2 ukuran: steel 38,8%, violet 43,1%, orchid 18,1% — LULUS dalam ±10 poin). Siap melewati Gerbang Fase 1 dan lanjut ke Fase 2 setelah LANGKAH PEMILIK 1 dan `/1allclear`.
+Ringkasan: Gerbang Fase 1 disetujui via `/1allclear`. `P2-00` terverifikasi penuh (`.env.local` terisi, `Determined Studio` / `tfzkntvzutqlisnngbwe` `linked: true`, pendaftaran mandiri nonaktif `disable_signup=true`). `P2-01` selesai: Supabase CLI `v3.4.0` terpasang, `supabase/config.jsonc` dikonfigurasi sesuai §9.5, `supabase/seed.sql` dan berkas uji SQL Lampiran F disalin ke `tests/sql/`, skrip `db:*` aktif, G1 (37/37 tes) dan `db:test:pg` lulus. Siap lanjut ke Prompt 09 (`P2-02`, `P2-03`) setelah `/1allclear`.
 
 ---
 
@@ -167,7 +167,7 @@ Versi terbaru di npm per 4 November 2026 hanya rujukan. Versi yang dipakai adala
 | vitest | versi stabil terbaru | 5.1.0 | `5.1.2` (terpasang di P0-03 bersama `prettier@3.10.1` dan `@types/node@22.20.7`) |
 | @playwright/test, @axe-core/playwright | stabil | 1.64.1, 4.14.0 | `1.65.1`, `4.14.1` (terpasang di P1-05; memakai Microsoft Edge lokal di Windows, Chromium default di CI) |
 | pngjs | 7.x (uji proporsi warna) | 7.0.0 | `7.0.0` (terpasang bersama `@types/pngjs@6.0.5` di P1-02) |
-| supabase (CLI) | stabil | 3.0.0 | Tidak terpasang (`supabase` tidak ditemukan di PATH) |
+| supabase (CLI) | stabil | 3.0.0 | `3.4.0` (terpasang di `devDependencies` pada P2-01; ter-link ke `tfzkntvzutqlisnngbwe`) |
 | Docker Desktop | opsional (Supabase lokal) | n/a | Tidak terpasang (`docker` tidak di PATH; `C:\Program Files\Docker` kosong tanpa biner) |
 | PostgreSQL 16 lokal | alternatif tanpa Docker (Lampiran F) | n/a | Tidak terpasang (`psql` tidak di PATH; `C:\Program Files\PostgreSQL` tidak ada) |
 | Git, sistem operasi, shell | catat apa adanya | n/a | `git version 2.56.1.windows.1` (`.git` diinisialisasi di root proyek pada P0-02; `anti-slop/` diabaikan di `.gitignore`); Microsoft Windows 11 Home Single Language (`Windows NT 10.0.26200.0`); Windows PowerShell `5.1.26100.9818` |
@@ -272,6 +272,7 @@ Format: kode, keputusan, alasan. Perubahan keputusan menambah baris baru, bukan 
 | D-28 | Revisi setelah pemotongan hanya mengubah ukuran, penerima, dan catatan ukuran pada baris yang ada; jumlah tetap | Mencegah kebutuhan bahan bertambah tanpa pencatatan; menjaga keterkaitan paket |
 | D-29 | Memasang filter `antislop` v3.2.32 (`miqdadbadjuber/anti-slop`) secara lokal di `.agents/skills/` dengan pointer `AGENTS.md` serta clone sumber di `anti-slop/` (dikecualikan dari ESLint dan TypeScript) | Mencegah pola AI slop pada UI, copy, aksesibilitas, tata letak mobile, dan komentar kode tanpa mengubah arah desain §7; bila terjadi benturan aturan, plan tetap menang |
 | D-30 | Mempertahankan `@tailwindcss/turbopack` (`^4`, `4.3.3`) bawaan templat `create-next-app@16.4.3` sebagai loader Tailwind v4 di `next.config.ts` dan memperbarui `@types/node` ke `^22` (`22.20.7`) | Menjaga kompatibilitas bawaan Next.js 16.4.3 Turbopack tanpa membuang konfigurasi awal (§3.1) serta memenuhi peer dependency `vitest@5.1.2` (`@types/node ^22 \|\| >=24`) |
+| D-31 | Memakai `supabase/config.jsonc` dan flag `--remote` bawaan Supabase CLI `v3.4.0` (pengganti `config.toml` dan `--linked` di CLI v2) dengan seluruh pengaturan keamanan §9.5 tetap sama | `supabase init` pada CLI `3.4.0` menghasilkan `config.jsonc` dan menargetkan local stack secara default kecuali diberi `--remote`; tidak menduplikasi `config.toml` agar tidak bentrok |
 
 ---
 
@@ -2558,7 +2559,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
 
 ### Fase 2. Database dan Keamanan
 
-- [ ] **P2-00 [PEMILIK] Project Supabase DEV** (ukuran S; bergantung: P0-04)
+- [x] **P2-00 [PEMILIK] Project Supabase DEV** (ukuran S; bergantung: P0-04)
   - Kerjakan:
     - Dikerjakan pemilik (LANGKAH PEMILIK 1 di prompting-struktur). Agent hanya memverifikasi tanpa mencetak secret.
   - Selesai jika:
@@ -2566,7 +2567,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - `npx supabase projects list` menampilkan project ter-link.
     - Pendaftaran mandiri dimatikan di dashboard.
 
-- [ ] **P2-01 Init Supabase CLI** (ukuran S; bergantung: P2-00)
+- [x] **P2-01 Init Supabase CLI** (ukuran S; bergantung: P2-00)
   - Kerjakan:
     - `npx supabase init`; atur `config.toml` sesuai §9.5; folder `migrations`, `tests`, `seed.sql`.
     - Skrip `db:reset`, `db:test`, `db:test:pg`, `db:types`, `db:push`. Salin stub dan skrip uji dari Lampiran F ke `tests/sql/` untuk jalur `db:test:pg`.
@@ -3298,6 +3299,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan buka `http://localhost:3000/dasbor` di ponsel (360 px) dan laptop (1366 px), lalu ganti pilihan **Peran** di pojok kanan atas (`Pemilik`, `Admin`, `Produksi`) untuk memeriksa perubahan menu sidebar/bottom-nav; (2) Buka `/pesanan/contoh-1/spk` lalu tekan `Ctrl+P` (Cetak ke PDF A4) dan pastikan navigasi serta bayangan hilang, kop studio terbaca, dan baris tabel utuh; (3) Periksa angka proporsi warna di atas (steel 38,8%, violet 43,1%, orchid 18,1%); (4) Kerjakan **LANGKAH PEMILIK 1** (buat project Supabase DEV dan `.env.local`) sebelum mengirim Prompt 08 (`P2-00`, `P2-01`) diawali `/1allclear`.
 - Langkah berikutnya: Verifikasi Gerbang Fase 1, jalankan LANGKAH PEMILIK 1 (Supabase DEV), lalu awali Prompt 08 (`P2-00`, `P2-01`) dengan `/1allclear`.
 
+### [2026-11-26 10:36] Prompt 08 | Task: P2-00, P2-01 | Status: SELESAI
+- Dikerjakan: (P2-00) Memverifikasi prasyarat Supabase DEV tanpa mencetak secret: `.env.local` ada dan seluruh 3 variabel Supabase + `NEXT_PUBLIC_SITE_URL` terisi valid, `npx supabase projects list` menampilkan `Determined Studio` (`tfzkntvzutqlisnngbwe`, `ap-southeast-1`, Postgres 17.12, `ACTIVE_HEALTHY`, `linked: true`), `npx supabase migration list --remote` terhubung bersih, dan pendaftaran mandiri nonaktif (`GET /auth/v1/settings` → `disable_signup=true`). (P2-01) Memasang `supabase@3.4.0` (whitelist §3.2), menjalankan `npx supabase init`, menyetel `supabase/config.jsonc` sesuai §9.5 (`enable_signup: false`, `minimum_password_length: 10`, `enable_confirmations: true`, `schemas: ["public"]`, `auto_expose_new_tables: false`, `sessions.inactivity_timeout: "8h"`), menyiapkan `supabase/seed.sql` dan `supabase/.gitignore`, menyalin stub & seluruh 4 berkas uji SQL + `concurrency.sh` dari Lampiran F ke `tests/sql/`, membuat `scripts/db-test-pg.mjs` dan `scripts/db-types.mjs`, mendaftarkan skrip `db:reset`, `db:test`, `db:test:pg`, `db:types`, `db:push` di `package.json`, menambahkan `/supabase/.temp/` ke `.gitignore`, serta menulis uji `tests/unit/supabase-config.test.ts`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 13 file, 37/37 tes lulus dalam 4,76 s). G3 jalur `npm run db:test:pg` LULUS sesuai kriteria `P2-01` (memberikan pesan jelas bahwa PostgreSQL 16 `psql` belum terpasang di PATH mesin ini); jalur Docker `db:reset && db:test` belum diuji (Docker Desktop tidak terpasang).
+- File utama: `supabase/config.jsonc`, `supabase/seed.sql`, `supabase/.gitignore`, `tests/sql/stub_supabase.sql`, `tests/sql/00_setup.sql`, `tests/sql/01_flow.sql`, `tests/sql/02_flow2.sql`, `tests/sql/03_flow3.sql`, `tests/sql/concurrency.sh`, `scripts/db-test-pg.mjs`, `scripts/db-types.mjs`, `tests/unit/supabase-config.test.ts`, `package.json`, `package-lock.json`, `.gitignore`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: D-31 (memakai `supabase/config.jsonc` dan flag `--remote` bawaan Supabase CLI `v3.4.0` alih-alih `config.toml`/`--linked` v2).
+- Hasil ukur: 37/37 uji unit lulus (4,76 s); `npx supabase projects list` `linked: true`; `npx supabase migration list --remote` terhubung (`migrations: []`); `db:reset && db:test` (Docker) & eksekusi `psql` lokal: belum diuji.
+- Cek manual untuk pemilik: (1) Jalankan `npx supabase projects list` di terminal dan pastikan `Determined Studio` (`tfzkntvzutqlisnngbwe`) tampil `linked: true`; (2) Buka `supabase/config.jsonc` dan pastikan `"enable_signup": false`, `"minimum_password_length": 10`, `"enable_confirmations": true`, dan `"schemas": ["public"]`; (3) Pastikan folder `tests/sql/` berisi `stub_supabase.sql` serta `00_setup.sql` sampai `03_flow3.sql`; (4) Awali Prompt 09 (`P2-02`, `P2-03` — Migrasi 0001 sampai 0004) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 09 (`P2-02`, `P2-03` — Migrasi 0001 sampai 0004) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3312,8 +3322,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 04 | 1 | P1-01, P1-02 | Token warna 20/40/40 dan skrip uji | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 05 | 1 | P1-03 | Komponen dasar | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 06 | 1 | P1-04 | Komponen data | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | MENUNGGU | 2026-11-26 | P1-05 & P1-06 selesai & dicentang; G1 (35/35), G2 (32 rute), G5 penuh LULUS (steel 38,8%, violet 43,1%, orchid 18,1%; 12/12 axe/Playwright); Fase 1 siap Gerbang Fase 1 |
-| 08 | 2 | P2-00, P2-01 | Supabase DEV dan init CLI | BELUM | | |
+| 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 1 selesai (+ perbaikan print:hidden `f2b5302`) |
+| 08 | 2 | P2-00, P2-01 | Supabase DEV dan init CLI | MENUNGGU | 2026-11-26 | P2-00 & P2-01 selesai & dicentang; G1 (37/37 tes) & `db:test:pg` lulus; CLI v3.4.0 ter-link ke `tfzkntvzutqlisnngbwe` |
 | 09 | 2 | P2-02, P2-03 | Migrasi 0001 sampai 0004 | BELUM | | |
 | 10 | 2 | P2-04 | Migrasi 0005 sampai 0007 | BELUM | | |
 | 11 | 2 | P2-05 | Migrasi 0008: fungsi inti | BELUM | | |
