@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { runDevSuite } from "./db-test-dev.mjs";
 
 const PG_URL = process.env.PG_TEST_URL || "postgresql://postgres:postgres@127.0.0.1:5432/postgres";
 const TEST_DB = process.env.PG_TEST_DB || "determined_scm_test";
@@ -14,15 +15,13 @@ function runPsql(args, extraOpts = {}) {
   });
 }
 
-function checkPsqlAvailable() {
+function hasLocalPsql() {
   const res = runPsql(["--version"], { capture: true });
   if (res.error || res.status !== 0) {
-    console.log(
-      "db:test:pg: PostgreSQL 16 (psql) tidak ditemukan di PATH mesin ini. Pasang PostgreSQL 16 lokal (atau Docker Desktop untuk jalur `npm run db:reset && npm run db:test`), atau jalankan migrasi langsung ke project DEV lewat `npm run db:push`.",
-    );
-    process.exit(0);
+    return false;
   }
   console.log(`db:test:pg: menggunakan ${res.stdout.trim()}`);
+  return true;
 }
 
 function listLocalMigrations() {
@@ -41,12 +40,25 @@ function dbUrlFor(baseUrl, dbName) {
   return parsed.toString();
 }
 
-checkPsqlAvailable();
+if (!hasLocalPsql()) {
+  const linkedRefPath = path.resolve("supabase/.temp/project-ref");
+  if (fs.existsSync(linkedRefPath)) {
+    console.log(
+      "db:test:pg: PostgreSQL 16 lokal (psql) tidak ditemukan; menjalankan jalur uji otomatis pada Supabase DEV ter-link.",
+    );
+    await runDevSuite({ withConcurrency: !process.argv.includes("--no-concurrency") });
+    process.exit(process.exitCode ?? 0);
+  }
+  console.log(
+    "db:test:pg: PostgreSQL 16 (psql) tidak ditemukan di PATH dan proyek Supabase DEV belum ter-link.",
+  );
+  process.exit(0);
+}
 
 const migrations = listLocalMigrations();
 if (migrations.length === 0) {
   console.log(
-    "db:test:pg: belum ada berkas migrasi di supabase/migrations/ (migrasi dimulai pada P2-02). Stub dan berkas uji tests/sql/ sudah siap.",
+    "db:test:pg: belum ada berkas migrasi di supabase/migrations/. Stub dan berkas uji tests/sql/ sudah siap.",
   );
   process.exit(0);
 }
