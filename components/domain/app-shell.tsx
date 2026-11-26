@@ -114,10 +114,17 @@ export function AppShell({ user, children }: AppShellProps) {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="hidden min-w-0 text-right sm:block">
-                <p className="truncate text-sm font-semibold leading-5 text-ink">{user.fullName}</p>
-                <p className="truncate text-xs font-medium leading-4 text-ink">{roleSummary}</p>
-              </div>
+              <Link
+                href="/profil"
+                className="inline-flex min-h-12 min-w-0 flex-col justify-center rounded-[var(--radius-control)] px-2.5 text-right transition-colors hover:bg-violet-400/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+              >
+                <span className="truncate text-sm font-semibold leading-5 text-ink">
+                  {user.fullName}
+                </span>
+                <span className="hidden truncate text-xs font-medium leading-4 text-ink sm:block">
+                  {roleSummary}
+                </span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -163,10 +170,13 @@ export function AppShell({ user, children }: AppShellProps) {
               })}
             </nav>
 
-            <div className="rounded-[var(--radius-control)] bg-steel-100 p-3 text-xs text-steel-700">
+            <Link
+              href="/profil"
+              className="block rounded-[var(--radius-control)] bg-steel-100 p-3 text-xs text-steel-700 transition-colors hover:bg-steel-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+            >
               <p className="truncate font-semibold text-ink">{user.fullName}</p>
-              <p className="mt-0.5 leading-4">Peran: {roleSummary}</p>
-            </div>
+              <p className="mt-0.5 leading-4">Peran: {roleSummary} · Profil</p>
+            </Link>
           </aside>
 
           <main className="min-w-0 flex-1 px-4 py-5 pb-24 lg:px-6 lg:py-6 lg:pb-8 print:p-0 print:pb-0">

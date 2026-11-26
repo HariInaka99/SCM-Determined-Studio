@@ -63,7 +63,9 @@ export function OrdersTable({ rows }: { rows: SampleOrder[] }) {
       cell: (row) => (
         <div className="flex flex-wrap gap-1.5">
           <StatusBadge status={row.status} />
-          {row.materialHold ? <StatusBadge kind="material_hold" eta={row.materialHold.eta} /> : null}
+          {row.materialHold ? (
+            <StatusBadge kind="material_hold" eta={row.materialHold.eta} />
+          ) : null}
         </div>
       ),
     },

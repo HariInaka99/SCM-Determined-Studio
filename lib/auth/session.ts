@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getHomeForRoles, hasAllowedRole, type AppRole } from "@/lib/auth/role-config";
 
@@ -69,6 +70,7 @@ export async function requireRole(allowedRoles: AppRole[]): Promise<SessionUser>
 }
 
 export async function requirePageRole(allowedRoles: AppRole[]): Promise<SessionUser> {
+  await connection();
   const session = await getSessionUser();
   if (!session) {
     redirect("/masuk");
