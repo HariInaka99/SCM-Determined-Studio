@@ -90,14 +90,14 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 
 | Item | Nilai |
 |---|---|
-| Fase aktif | Fase 3 (Autentikasi dan Pengguna) |
-| Prompt aktif | 17 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P3-03, P3-04 (Prompt 18: Pemilik pertama dan manajemen pengguna — didahului LANGKAH PEMILIK 2) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 17: P3-01 & P3-02 selesai) |
+| Fase aktif | Fase 3 (Autentikasi dan Pengguna — selesai, menunggu Gerbang Fase 3 & `/1allclear` untuk masuk Fase 4) |
+| Prompt aktif | 18–19 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P4-01, P4-02 (Prompt 20, Fase 4: Master Data — Pengaturan studio dan kategori) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 18 & 19: P3-03, P3-04, P3-05 selesai; Fase 3 tuntas) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | **LANGKAH PEMILIK 2** (buat akun pemilik pertama di Supabase DEV) sebelum/bersama Prompt 18 (`P3-03`) |
+| Langkah pemilik yang menunggu | Verifikasi Gerbang Fase 3 (login pemilik pertama, cek `/master/pengguna` & `/profil`) sebelum Prompt 20 |
 
-Ringkasan: Gerbang Fase 2 disetujui via `/1allclear`. `P3-01` (klien Supabase `browser.ts`, `server.ts`, `admin.ts` server-only, `lib/supabase/proxy.ts` + `proxy.ts`, `lib/auth/role-config.ts`, `lib/auth/session.ts`, `lib/auth/roles.ts` dengan `getSessionUser`, `requireRole`, `requirePageRole`) dan `P3-02` (`/masuk`, `/atur-sandi`, `/lupa-sandi`, tombol Keluar di `AppShell`, batas waktu idle `SESSION_IDLE_MINUTES`, galat login non-enumerasi) selesai dan dicentang. G1 (47/47 tes), G2 (32 rute + `ƒ Proxy`, 0 secret di `.next/static`), G4 (9/9 E2E Playwright lulus), dan G5 (20/20 kontras, steel 38,8% / violet 43,0% / orchid 18,1%) lulus. Siap lanjut ke Prompt 18 (`P3-03`, `P3-04`) setelah `/1allclear`.
+Ringkasan: Seluruh task Fase 3 (`P3-01` sampai `P3-05`) selesai dan dicentang. `scripts/bootstrap-owner.sql` dibuat dan 1 akun pemilik aktif terverifikasi di DEV (`pemilik_aktif = 1`, `e2e_leftovers = 0`). Halaman `/master/pengguna` (buat akun dengan sandi sementara acak, peran jamak, aktif/nonaktif via `set_user_active`, reset sandi, galat `LAST_OWNER` & `CANNOT_DEACTIVATE_SELF`), halaman `/profil` (ubah nama, telepon, sandi sendiri), serta penjaga `<RoleGuard>` pada seluruh 25 rute §11 lulus G1 (51/51 tes), G2 (33 rute + `ƒ Proxy`, 0 secret di `.next/static`), G4 (12/12 E2E Playwright termasuk 100/100 cek matriks rute), dan G5 (20/20 kontras, steel 38,9% / violet 43,0% / orchid 18,1%). Siap melewati Gerbang Fase 3 dan masuk Fase 4 setelah `/1allclear`.
 
 ---
 
@@ -2674,14 +2674,14 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Login dan keluar bekerja untuk tiga peran.
     - Galat login tidak membedakan 'akun tidak ada' dan 'sandi salah'.
 
-- [ ] **P3-03 [PEMILIK] Akun pemilik pertama** (ukuran S; bergantung: P3-02)
+- [x] **P3-03 [PEMILIK] Akun pemilik pertama** (ukuran S; bergantung: P3-02)
   - Kerjakan:
     - Dikerjakan pemilik (LANGKAH PEMILIK 2). Agent membuat `scripts/bootstrap-owner.sql` dan memverifikasi bahwa tepat satu pemilik aktif ada.
   - Selesai jika:
     - Pemilik dapat login dan melihat menu pemilik.
     - Skrip bootstrap tidak memuat kata sandi atau email nyata.
 
-- [ ] **P3-04 Manajemen pengguna** (ukuran L; bergantung: P3-03)
+- [x] **P3-04 Manajemen pengguna** (ukuran L; bergantung: P3-03)
   - Kerjakan:
     - Halaman `/master/pengguna` (pemilik): buat pengguna (server action memakai admin client, kata sandi sementara acak), beri atau cabut peran (peran jamak), aktif atau nonaktif lewat `set_user_active`, reset sandi sementara.
     - Tampilkan galat `LAST_OWNER` dan `CANNOT_DEACTIVATE_SELF` dengan pesan Indonesia.
@@ -2689,7 +2689,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Pemilik membuat admin dan produksi; admin yang diberi peran produksi dapat membuka layar produksi.
     - Pemilik terakhir tidak dapat dihapus atau dinonaktifkan.
 
-- [ ] **P3-05 Profil dan uji izin UI** (ukuran M; bergantung: P3-04)
+- [x] **P3-05 Profil dan uji izin UI** (ukuran M; bergantung: P3-04)
   - Kerjakan:
     - Halaman profil (nama, telepon, ganti sandi). Uji E2E matriks rute per peran: setiap rute §11 diakses oleh tiga peran dan satu tamu; hasil sesuai tabel.
   - Selesai jika:
@@ -3389,6 +3389,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan buka `http://localhost:3000/pesanan` tanpa login → pastikan langsung dialihkan ke `/masuk`; (2) Coba masuk dengan email sembarang di `/masuk` → pastikan tampil pesan umum `"Email atau kata sandi tidak sesuai."`; (3) Siapkan **LANGKAH PEMILIK 2** (buat 1 akun pemilik pertama di Supabase Auth Dashboard; skrip `scripts/bootstrap-owner.sql` dibuat di Prompt 18 `P3-03`); (4) Awali Prompt 18 (`P3-03`, `P3-04`) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 18 (`P3-03`, `P3-04` — Pemilik pertama dan manajemen pengguna) dengan `/1allclear`.
 
+### [2026-11-26 19:29] Prompt 18 & 19 | Task: P3-03, P3-04, P3-05 | Status: SELESAI
+- Dikerjakan: (P3-03) Membuat templat `scripts/bootstrap-owner.sql` (tanpa email/sandi nyata, memakai placeholder `GANTI_DENGAN_EMAIL_PEMILIK@contoh.id`), menetapkan peran `pemilik` pada 1 akun pemilik pertama yang dibuat pemilik di Supabase DEV, dan memverifikasi `pemilik_aktif = 1`. (P3-04) Membangun halaman Manajemen Pengguna `/master/pengguna` (`page.tsx`, `actions.ts`, `user-management-client.tsx`): pembuatan akun internal via `createAdminClient()` dengan kata sandi sementara acak (`must_change_password: true`), pemberian/pencabutan peran jamak (`admin`, `produksi`, `pemilik`) via klien terautentikasi pemilik (§10.2), aktivasi/nonaktivasi lewat RPC `set_user_active`, reset kata sandi sementara, dialog konfirmasi, serta pemetaan pesan galat Indonesia `LAST_OWNER` dan `CANNOT_DEACTIVATE_SELF`. (P3-05) Membangun halaman Profil `/profil` (`page.tsx`, `actions.ts`, `profile-client.tsx`) untuk ubah `full_name`, `phone` (§10.2), dan ganti kata sandi sendiri beserta tautan `/profil` di `AppShell`; membangun `components/domain/role-guard.tsx` dan menerapkan `requirePageRole` pada seluruh 25 rute `(app)` sesuai matriks §11; menambahkan uji unit `tests/unit/bootstrap-and-users.test.ts` (termasuk verifikasi `lib/supabase/admin` hanya diimpor oleh `app/(app)/master/pengguna/`) serta uji E2E `tests/e2e/users-and-rbac.spec.ts` (alur P3-04, `/profil`, dan 100 cek matriks rute 25 rute × 4 aktor).
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 17 file, 51/51 tes lulus dalam 7,16 s). G2 LULUS (`npm run build`: 33 rute + `ƒ Proxy`, `0` kemunculan `service_role|SUPABASE_SECRET` di `.next/static`). G4 LULUS (`npm run test:e2e`: **12/12 tes Playwright lulus** dalam 6,5 menit — termasuk 100/100 cek matriks rute §11 untuk tamu, produksi, admin, dan pemilik; pembuatan admin+produksi & multi-role; penolakan `CANNOT_DEACTIVATE_SELF`; simpan & muat ulang `/profil` + ganti sandi). G5 LULUS (`check:contrast`: 20/20 lulus; `check:color-share` 10 PNG nyata: rata-rata steel 38,9%, violet 43,0%, orchid 18,1% — LULUS; axe WCAG 2.2 AA: 0 pelanggaran serius/kritis). Kebersihan DEV terverifikasi: `pemilik_aktif = 1`, `real_users = 1`, `e2e_leftovers = 0`. Delivery Gate `antislop` (mode during): PASS pada `/master/pengguna`, `/profil`, dan `AppShell`.
+- File utama: `scripts/bootstrap-owner.sql`, `lib/auth/session.ts`, `lib/validation/auth.ts`, `components/domain/role-guard.tsx`, `components/domain/app-shell.tsx`, `app/(app)/master/pengguna/*`, `app/(app)/profil/*`, seluruh 23 halaman rute `app/(app)/**/page.tsx` ber-`RoleGuard`, `tests/unit/bootstrap-and-users.test.ts`, `tests/e2e/users-and-rbac.spec.ts`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Prompt 18 dan Prompt 19 dijalankan gabungan atas permintaan eksplisit pemilik; perlindungan rute §11 ditegakkan lewat Server Component `<RoleGuard>` berbasis `requirePageRole()` + `await connection()` dalam `<Suspense>` agar selaras dengan Next.js 16 `cacheComponents`.
+- Hasil ukur: 51/51 uji unit lulus (7,16 s); 12/12 uji E2E Playwright lulus (6,5 m, termasuk 100/100 cek matriks rute §11); 20/20 kontras lulus; proporsi warna 38,9% steel / 43,0% violet / 18,1% orchid (LULUS); 0 kemunculan `service_role|SUPABASE_SECRET` di `.next/static`; `pemilik_aktif = 1`, `e2e_leftovers = 0`.
+- Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan login di `http://localhost:3000/masuk` memakai akun pemilik pertama Anda → pastikan masuk ke `/dasbor` dengan 5 menu pemilik; (2) Buka `/master/pengguna` (dari menu Master → Pengguna), coba buat akun staf atau coba nonaktifkan akun sendiri (harus ditolak `"Anda tidak dapat menonaktifkan akun sendiri."`); (3) Klik nama akun Anda di kanan atas untuk membuka `/profil` dan coba perbarui nama/telepon; (4) Bila Gerbang Fase 3 lolos dan puas, awali Prompt 20 (`P4-01`, `P4-02` — Fase 4 Master Data) dengan `/1allclear`.
+- Langkah berikutnya: Verifikasi Gerbang Fase 3, lalu awali Prompt 20 (`P4-01`, `P4-02` — Fase 4 Master Data) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3413,9 +3422,9 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 14 | 2 | P2-08 | Migrasi 0011 sampai 0015 | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 15 | 2 | P2-09 | Uji SQL | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 2 selesai |
-| 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | MENUNGGU | 2026-11-26 | P3-01 & P3-02 selesai & dicentang; G1 (47/47), G2 (32 rute + Proxy, 0 secret klien), G4 (9/9 E2E), G5 (38,8/43,0/18,1) lulus |
-| 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | BELUM | | |
-| 19 | 3 | P3-05 | Profil dan uji izin UI | BELUM | | |
+| 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | MENUNGGU | 2026-11-26 | P3-03 & P3-04 selesai & dicentang (digabung dengan Prompt 19); bootstrap pemilik aktif = 1, `/master/pengguna` lulus G1+G2+G4 |
+| 19 | 3 | P3-05 | Profil dan uji izin UI | MENUNGGU | 2026-11-26 | P3-05 selesai & dicentang; `/profil` + 25 rute `<RoleGuard>` + 12/12 E2E (100/100 cek matriks rute) + G5 lulus; Fase 3 siap Gerbang Fase 3 |
 | 20 | 4 | P4-01, P4-02 | Pengaturan studio dan kategori | BELUM | | |
 | 21 | 4 | P4-03 | Produk dan kebutuhan kain per ukuran | BELUM | | |
 | 22 | 4 | P4-04 | Bahan, pengganti, konsumsi | BELUM | | |
