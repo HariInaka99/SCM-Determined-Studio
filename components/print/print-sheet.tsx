@@ -39,8 +39,8 @@ export function PrintSheet({
   className,
 }: PrintSheetProps) {
   return (
-    <div className="space-y-4">
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3 shadow-sm">
+    <div className="space-y-4 print:space-y-0">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3 shadow-sm print:hidden">
         <div className="flex items-center gap-2">
           {backHref ? (
             <Link
@@ -62,7 +62,7 @@ export function PrintSheet({
       <article
         data-print-sheet
         className={cn(
-          "mx-auto w-full max-w-[210mm] rounded-[var(--radius-card)] border border-line bg-surface p-6 text-ink shadow-sm sm:p-8",
+          "mx-auto w-full max-w-[210mm] rounded-[var(--radius-card)] border border-line bg-surface p-6 text-ink shadow-sm sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none",
           className,
         )}
       >

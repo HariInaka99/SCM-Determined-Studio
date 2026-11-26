@@ -119,7 +119,7 @@ export function AppShell({ initialRole = "pemilik", children }: AppShellProps) {
       <div className="flex min-h-screen flex-col bg-canvas text-ink">
         <header
           data-app-shell-nav
-          className="sticky top-0 z-30 border-b border-violet-600/30 bg-violet-500 text-ink"
+          className="sticky top-0 z-30 border-b border-violet-600/30 bg-violet-500 text-ink print:hidden"
         >
           <div className="mx-auto flex min-h-16 max-w-screen-2xl items-center justify-between gap-3 px-4 py-2">
             <div className="flex min-w-0 items-center gap-3">
@@ -162,7 +162,7 @@ export function AppShell({ initialRole = "pemilik", children }: AppShellProps) {
           <aside
             data-app-shell-nav
             aria-label="Navigasi utama"
-            className="hidden w-[260px] shrink-0 border-r border-steel-700/25 bg-steel-500 p-4 text-ink lg:flex lg:flex-col lg:justify-between"
+            className="hidden w-[260px] shrink-0 border-r border-steel-700/25 bg-steel-500 p-4 text-ink lg:flex lg:flex-col lg:justify-between print:hidden"
           >
             <nav className="space-y-1.5">
               <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-ink">
@@ -197,15 +197,15 @@ export function AppShell({ initialRole = "pemilik", children }: AppShellProps) {
             </div>
           </aside>
 
-          <main className="min-w-0 flex-1 px-4 py-5 pb-24 lg:px-6 lg:py-6 lg:pb-8">
-            <div className="mx-auto max-w-[1200px]">{children}</div>
+          <main className="min-w-0 flex-1 px-4 py-5 pb-24 lg:px-6 lg:py-6 lg:pb-8 print:p-0 print:pb-0">
+            <div className="mx-auto max-w-[1200px] print:max-w-none">{children}</div>
           </main>
         </div>
 
         <nav
           data-app-shell-nav
           aria-label="Navigasi bawah"
-          className="fixed right-0 bottom-0 left-0 z-30 border-t border-steel-700/25 bg-steel-500 text-ink lg:hidden"
+          className="fixed right-0 bottom-0 left-0 z-30 border-t border-steel-700/25 bg-steel-500 text-ink lg:hidden print:hidden"
         >
           <ul className={cn("grid", navItems.length === 3 ? "grid-cols-3" : "grid-cols-5")}>
             {navItems.map((item) => {
