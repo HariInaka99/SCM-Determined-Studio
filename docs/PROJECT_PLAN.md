@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 2 (Database dan Keamanan) |
-| Prompt aktif | 12 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P2-07 (Prompt 13: Migrasi 0010 alur) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 12: P2-06 migrasi 0009 stok dan persetujuan selesai) |
+| Prompt aktif | 13 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P2-08 (Prompt 14: Migrasi 0011 sampai 0015 — view, RLS, referensi, cron, storage) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 13: P2-07 migrasi 0010 alur selesai) |
 | Blocker | Tidak ada |
 | Langkah pemilik yang menunggu | LANGKAH PEMILIK 2 (buat akun pemilik pertama di Supabase DEV), sebelum Prompt 18 |
 
-Ringkasan: Prompt 11 disetujui via `/1allclear`. `P2-06` (migrasi `0009_functions_stock`) disalin persis §9.3, diterapkan ke Supabase DEV (`tfzkntvzutqlisnngbwe`), dan diverifikasi langsung (9/9 migrasi sinkron, 7 fungsi stok/persetujuan, `record_movement` dengan penyesuaian khusus pemilik, `start_cutting`, `submit_count`, `mark_materials_purchased`, `request_late_revision`, dan `decide_approval` dalam transaksi rollback). G1 (37/37 tes) lulus. Siap lanjut ke Prompt 13 (`P2-07`) setelah `/1allclear`.
+Ringkasan: Prompt 12 disetujui via `/1allclear`. `P2-07` (migrasi `0010_functions_flow`) disalin persis §9.3, diterapkan ke Supabase DEV (`tfzkntvzutqlisnngbwe`), dan diverifikasi langsung (10/10 migrasi sinkron, 18 fungsi alur + pemicu `trg_guard_last_owner`, alur penuh `draft` sampai `completed`, `PACKING_MISMATCH` tersimpan di `packing_checks` tanpa exception, hold/release, pelepasan reservasi kedaluwarsa, serta perlindungan `LAST_OWNER` dan `CANNOT_DEACTIVATE_SELF` dalam transaksi rollback). G1 (37/37 tes) lulus. Siap lanjut ke Prompt 14 (`P2-08`) setelah `/1allclear`.
 
 ---
 
@@ -2615,7 +2615,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - `start_cutting` menolak pemakaian atau sisa yang kosong; sukses mengubah stok dan reservasi.
     - Opname besar menunggu persetujuan; keputusan pemilik menerapkan penyesuaian.
 
-- [ ] **P2-07 Migrasi 0010 (alur)** (ukuran L; bergantung: P2-06)
+- [x] **P2-07 Migrasi 0010 (alur)** (ukuran L; bergantung: P2-06)
   - Kerjakan:
     - Salin 0010: `transition_status`, `rollback_status`, pembayaran, pengemasan, pengiriman, pembatalan, hold, `release_expired_reservations`, pengguna, pelindung pemilik terakhir.
   - Selesai jika:
@@ -3344,6 +3344,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Pengecekan CLI (`supabase migration list --remote`, daftar 7 fungsi, dan uji rollback lengkap) sudah dijalankan otomatis dan lulus semua; (2) Opsional: tinjau 6 fungsi `public` baru di Supabase Dashboard → **Database > Functions**; (3) Awali Prompt 13 (`P2-07` — Migrasi 0010 alur) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 13 (`P2-07` — Migrasi 0010 alur) dengan `/1allclear`.
 
+### [2026-11-26 12:27] Prompt 13 | Task: P2-07 | Status: SELESAI
+- Dikerjakan: Menyalin persis SQL §9.3.10 tanpa perubahan ke `supabase/migrations/20261105001000_0010_functions_flow.sql` (2 fungsi `private`: `packing_lines`, `release_expired_reservations`; 16 fungsi `public`: `transition_status`, `rollback_status`, `record_payment`, `settle_payment`, `reject_payment`, `save_package`, `verify_packing`, `complete_packing`, `request_packing_exception`, `ship_order`, `complete_order`, `cancel_order`, `set_hold`, `release_hold`, `set_user_active`, `guard_last_owner`; serta pemicu `trg_guard_last_owner`). Mendorong ke Supabase DEV (`tfzkntvzutqlisnngbwe`) via `npx supabase db push --remote --yes`, memastikan sinkronisasi 10/10 lewat `npx supabase migration list --remote`, dan memverifikasi alur penuh `draft -> accepted -> dp_received -> spk_issued -> cutting -> decorating -> sewing -> qc_packing -> awaiting_final_payment -> ready_to_ship -> shipped -> completed`, `PACKING_MISMATCH` dikembalikan sebagai jsonb dan tersimpan 1 baris di `packing_checks`, `set_hold`/`release_hold`, `private.release_expired_reservations()`, serta `LAST_OWNER` dan `CANNOT_DEACTIVATE_SELF` dalam transaksi `BEGIN ... ROLLBACK`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 13 file, 37/37 tes lulus dalam 4,56 s). G3: penerapan & verifikasi transaksi rollback di Supabase DEV (`tfzkntvzutqlisnngbwe`, Postgres 17.12) LULUS (10/10 migrasi sinkron, 18/18 fungsi + pemicu terverifikasi, semua 7 skenario alur penuh lulus); `npm run db:test:pg` keluar bersih dengan pesan `psql` belum terpasang; jalur Docker `db:reset && db:test`: belum diuji.
+- File utama: `supabase/migrations/20261105001000_0010_functions_flow.sql`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Tidak ada keputusan baru; pengujian dijalankan pada DEV dalam blok `BEGIN ... ROLLBACK` seperti pada Prompt 09–12.
+- Hasil ukur: 10/10 migrasi sinkron di DEV; 18/18 fungsi alur + pemicu `trg_guard_last_owner` terverifikasi; 7/7 skenario alur penuh lulus; 37/37 uji unit lulus (4,56 s); Docker/psql lokal: belum diuji.
+- Cek manual untuk pemilik: (1) Seluruh pemeriksaan CLI (`supabase migration list --remote`, daftar 18 fungsi, dan uji alur penuh dalam rollback) sudah dijalankan otomatis dan lulus semua; (2) Opsional: tinjau daftar fungsi di Supabase Dashboard → **Database > Functions**; (3) Awali Prompt 14 (`P2-08` — Migrasi 0011 sampai 0015: view, RLS & grant, referensi, cron, storage) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 14 (`P2-08` — Migrasi 0011 sampai 0015) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3363,8 +3372,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 09 | 2 | P2-02, P2-03 | Migrasi 0001 sampai 0004 | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 10 | 2 | P2-04 | Migrasi 0005 sampai 0007 | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 11 | 2 | P2-05 | Migrasi 0008: fungsi inti | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 12 | 2 | P2-06 | Migrasi 0009: stok dan persetujuan | MENUNGGU | 2026-11-26 | P2-06 selesai & dicentang; 9/9 migrasi sinkron di DEV, 7 fungsi & 5 skenario rollback lulus, G1 (37/37) lulus |
-| 13 | 2 | P2-07 | Migrasi 0010: alur | BELUM | | |
+| 12 | 2 | P2-06 | Migrasi 0009: stok dan persetujuan | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 13 | 2 | P2-07 | Migrasi 0010: alur | MENUNGGU | 2026-11-26 | P2-07 selesai & dicentang; 10/10 migrasi sinkron di DEV, 18 fungsi & 7 skenario alur penuh lulus, G1 (37/37) lulus |
 | 14 | 2 | P2-08 | Migrasi 0011 sampai 0015 | BELUM | | |
 | 15 | 2 | P2-09 | Uji SQL | BELUM | | |
 | 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | BELUM | | |
