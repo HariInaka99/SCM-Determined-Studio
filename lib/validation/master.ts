@@ -1,0 +1,251 @@
+import { z } from "zod";
+
+export const STUDIO_SETTINGS_DEFAULTS = {
+  studioName: "Determined Studio",
+  dpPercent: 50,
+  wastePercent: 5,
+  reservationExpiryDays: 3,
+  countTolerancePct: 2,
+  requireSecondChecker: false,
+} as const;
+
+export const DEFAULT_BANK_TEMPLATES = ["BCA", "Mandiri"] as const;
+
+export type BankAccount = {
+  bank: string;
+  account_number: string;
+  account_name: string;
+};
+
+export const bankAccountSchema = z.object({
+  bank: z
+    .string()
+    .trim()
+    .min(1, "Nama bank wajib diisi.")
+    .max(40, "Nama bank maksimal 40 karakter."),
+  account_number: z
+    .string()
+    .trim()
+    .min(4, "Nomor rekening minimal 4 karakter.")
+    .max(40, "Nomor rekening maksimal 40 karakter.")
+    .regex(/^[0-9\s-]+$/, "Nomor rekening hanya boleh berisi angka, spasi, atau tanda hubung."),
+  account_name: z
+    .string()
+    .trim()
+    .min(2, "Nama pemilik rekening minimal 2 karakter.")
+    .max(120, "Nama pemilik rekening maksimal 120 karakter."),
+});
+
+const rawBankAccountRowSchema = z.object({
+  bank: z.string().trim().max(40),
+  account_number: z.string().trim().max(40),
+  account_name: z.string().trim().max(120),
+});
+
+function hasAtMostTwoDecimals(value: number): boolean {
+  return Math.abs(Math.round(value * 100) - value * 100) < 1e-6;
+}
+
+export const studioSettingsSchema = z
+  .object({
+    studio_name: z
+      .string()
+      .trim()
+      .min(2, "Nama studio minimal 2 karakter.")
+      .max(120, "Nama studio maksimal 120 karakter."),
+    contact_whatsapp: z
+      .string()
+      .trim()
+      .max(30, "Nomor WhatsApp maksimal 30 karakter.")
+      .optional()
+      .or(z.literal("")),
+    address: z
+      .string()
+      .trim()
+      .max(500, "Alamat maksimal 500 karakter.")
+      .optional()
+      .or(z.literal("")),
+    bank_accounts: z.array(rawBankAccountRowSchema).max(10, "Maksimal 10 rekening bank."),
+    dp_percent: z
+      .number({ error: "Persen DP wajib berupa angka." })
+      .int("Persen DP harus bilangan bulat.")
+      .min(1, "Persen DP minimal 1%.")
+      .max(100, "Persen DP maksimal 100%."),
+    waste_percent: z
+      .number({ error: "Persen buangan kain wajib berupa angka." })
+      .min(0, "Persen buangan kain minimal 0%.")
+      .max(50, "Persen buangan kain maksimal 50%.")
+      .refine(hasAtMostTwoDecimals, "Persen buangan kain maksimal 2 angka di belakang koma."),
+    reservation_expiry_days: z
+      .number({ error: "Masa kedaluwarsa reservasi wajib berupa angka." })
+      .int("Masa kedaluwarsa reservasi harus bilangan bulat.")
+      .min(1, "Masa kedaluwarsa reservasi minimal 1 hari.")
+      .max(60, "Masa kedaluwarsa reservasi maksimal 60 hari."),
+    count_tolerance_pct: z
+      .number({ error: "Toleransi opname wajib berupa angka." })
+      .min(0, "Toleransi opname minimal 0%.")
+      .max(100, "Toleransi opname maksimal 100%.")
+      .refine(hasAtMostTwoDecimals, "Toleransi opname maksimal 2 angka di belakang koma."),
+    require_second_checker: z.boolean(),
+  })
+  .superRefine((data, ctx) => {
+    data.bank_accounts.forEach((row, idx) => {
+      const bank = row.bank.trim();
+      const num = row.account_number.trim();
+      const holder = row.account_name.trim();
+      const anyFilled = Boolean(bank || num || holder);
+      const isTemplateOnly =
+        Boolean(bank) &&
+        !num &&
+        !holder &&
+        DEFAULT_BANK_TEMPLATES.some((tpl) => tpl.toLowerCase() === bank.toLowerCase());
+
+      if (!anyFilled || isTemplateOnly) {
+        return;
+      }
+
+      const checked = bankAccountSchema.safeParse({
+        bank,
+        account_number: num,
+        account_name: holder,
+      });
+
+      if (!checked.success) {
+        for (const issue of checked.error.issues) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["bank_accounts", idx, ...issue.path],
+            message: issue.message,
+          });
+        }
+      }
+    });
+  });
+
+export function extractValidBankAccounts(rows: BankAccount[]): BankAccount[] {
+  return rows
+    .map((row) => ({
+      bank: row.bank.trim(),
+      account_number: row.account_number.trim(),
+      account_name: row.account_name.trim(),
+    }))
+    .filter(
+      (row) => row.bank.length > 0 && row.account_number.length > 0 && row.account_name.length > 0,
+    );
+}
+
+export function parseBankAccounts(raw: unknown): BankAccount[] {
+  if (!Array.isArray(raw)) return [];
+  const result: BankAccount[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const obj = item as Record<string, unknown>;
+    const bank = typeof obj.bank === "string" ? obj.bank.trim() : "";
+    const account_number = typeof obj.account_number === "string" ? obj.account_number.trim() : "";
+    const account_name = typeof obj.account_name === "string" ? obj.account_name.trim() : "";
+    if (bank || account_number || account_name) {
+      result.push({ bank, account_number, account_name });
+    }
+  }
+  return result;
+}
+
+export function normalizeSizeLabel(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ").toUpperCase();
+}
+
+export function slugifyCategoryName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
+
+export function reorderList<T>(items: readonly T[], fromIndex: number, toIndex: number): T[] {
+  if (
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= items.length ||
+    toIndex >= items.length ||
+    fromIndex === toIndex
+  ) {
+    return [...items];
+  }
+  const copy = [...items];
+  const [moved] = copy.splice(fromIndex, 1);
+  copy.splice(toIndex, 0, moved);
+  return copy;
+}
+
+const sizeOptionsSchema = z
+  .array(
+    z
+      .string()
+      .transform(normalizeSizeLabel)
+      .refine((v) => v.length > 0, "Label ukuran tidak boleh kosong.")
+      .refine((v) => v.length <= 20, "Label ukuran maksimal 20 karakter."),
+  )
+  .min(1, "Minimal harus ada satu ukuran baku.")
+  .max(20, "Maksimal 20 ukuran baku per kategori.")
+  .superRefine((sizes, ctx) => {
+    const seen = new Set<string>();
+    sizes.forEach((size, idx) => {
+      if (size === "KHUSUS") {
+        ctx.addIssue({
+          code: "custom",
+          path: [idx],
+          message:
+            "Ukuran KHUSUS tidak perlu dimasukkan ke ukuran baku; sistem mengizinkannya otomatis bila produk memiliki spesifikasi KHUSUS.",
+        });
+      }
+      if (seen.has(size)) {
+        ctx.addIssue({
+          code: "custom",
+          path: [idx],
+          message: `Ukuran "${size}" sudah ada dalam daftar.`,
+        });
+      }
+      seen.add(size);
+    });
+  });
+
+export const createCategorySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama kategori minimal 2 karakter.")
+    .max(80, "Nama kategori maksimal 80 karakter."),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2, "Slug kategori minimal 2 karakter.")
+    .max(60, "Slug kategori maksimal 60 karakter.")
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.",
+    ),
+  size_options: sizeOptionsSchema,
+  supports_personalization: z.boolean(),
+  is_active: z.boolean(),
+  sort_order: z
+    .number({ error: "Urutan wajib berupa angka." })
+    .int("Urutan harus bilangan bulat.")
+    .min(0, "Urutan minimal 0.")
+    .max(999, "Urutan maksimal 999."),
+});
+
+export const updateCategorySchema = createCategorySchema.omit({ slug: true }).extend({
+  id: z.uuid("ID kategori tidak valid."),
+});
+
+export const reorderCategorySchema = z.object({
+  id: z.uuid("ID kategori tidak valid."),
+  direction: z.enum(["up", "down"]),
+});
+
+export type StudioSettingsInput = z.infer<typeof studioSettingsSchema>;
+export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
+export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;

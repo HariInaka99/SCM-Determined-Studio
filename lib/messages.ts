@@ -108,5 +108,18 @@ export const MESSAGES = {
     forgotBusy: "Mengirim permintaan...",
     forgotSent: "Jika email terdaftar di sistem, tautan pengaturan ulang kata sandi telah dikirim.",
   },
+  master: {
+    defaultUnconfirmed: "default, belum dikonfirmasi pemilik",
+    confirmedByOwner: "Terkonfirmasi pemilik",
+    settingsSaved: "Pengaturan studio berhasil disimpan dan dicatat ke audit log.",
+    settingsSaveError: "Periksa kembali isian pengaturan studio.",
+    settingsConstraintError: "Ada nilai pengaturan di luar batas yang diizinkan basis data.",
+    categorySaved: "Kategori produk berhasil diperbarui.",
+    categoryCreated: "Kategori produk baru berhasil ditambahkan.",
+    categoryReordered: "Urutan kategori berhasil diperbarui.",
+    categorySlugDuplicate: "Slug kategori sudah digunakan. Pilih nama atau slug lain.",
+    specialSizeExplanation:
+      "Ukuran KHUSUS (ukur badan dengan catatan ukuran) tersedia otomatis pada formulir pesanan bila produk memiliki spesifikasi kain untuk KHUSUS di Master Produk. Tidak perlu dimasukkan ke daftar ukuran baku.",
+  },
   errors: ERROR_MESSAGES,
 } as const;
