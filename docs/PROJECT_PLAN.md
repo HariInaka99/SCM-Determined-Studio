@@ -90,14 +90,14 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 
 | Item | Nilai |
 |---|---|
-| Fase aktif | Fase 2 (Database dan Keamanan — selesai, menunggu Gerbang Fase 2 & `/1allclear` untuk masuk Fase 3) |
-| Prompt aktif | 16 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P3-01, P3-02 (Prompt 17, Fase 3: Autentikasi dan Pengguna) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 16: P2-10 & P2-11 selesai; Fase 2 tuntas) |
+| Fase aktif | Fase 3 (Autentikasi dan Pengguna) |
+| Prompt aktif | 17 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P3-03, P3-04 (Prompt 18: Pemilik pertama dan manajemen pengguna — didahului LANGKAH PEMILIK 2) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 17: P3-01 & P3-02 selesai) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Verifikasi Gerbang Fase 2 sebelum Prompt 17; **LANGKAH PEMILIK 2** (buat akun pemilik pertama di Supabase DEV) sebelum Prompt 18 |
+| Langkah pemilik yang menunggu | **LANGKAH PEMILIK 2** (buat akun pemilik pertama di Supabase DEV) sebelum/bersama Prompt 18 (`P3-03`) |
 
-Ringkasan: Seluruh task Fase 2 (`P2-00` sampai `P2-11`) selesai dan dicentang. `lib/supabase/types.ts` dibangkitkan dari DEV, `lib/supabase/server.ts` & `lib/rpc.ts` (`callRpc` bertipe untuk seluruh 27 fungsi Lampiran B + pemeta 49 kode Lampiran A) teruji (43/43 tes unit), G2 (`npm run build`: 32 rute, 0 secret di `.next/static`), G3 (119/119 assertion T01–T24 lulus), dan `tests/sql/concurrency.mjs` via Supabase Auth JWT + PostgREST nyata lulus (8 serentak → tepat 3 diterima, 5 ditolak, reservasi 9 m; kedaluwarsa reservasi → pembatalan otomatis + pelepasan reservasi). Siap melewati Gerbang Fase 2 dan lanjut ke Prompt 17 (`P3-01`, `P3-02`) setelah `/1allclear`.
+Ringkasan: Gerbang Fase 2 disetujui via `/1allclear`. `P3-01` (klien Supabase `browser.ts`, `server.ts`, `admin.ts` server-only, `lib/supabase/proxy.ts` + `proxy.ts`, `lib/auth/role-config.ts`, `lib/auth/session.ts`, `lib/auth/roles.ts` dengan `getSessionUser`, `requireRole`, `requirePageRole`) dan `P3-02` (`/masuk`, `/atur-sandi`, `/lupa-sandi`, tombol Keluar di `AppShell`, batas waktu idle `SESSION_IDLE_MINUTES`, galat login non-enumerasi) selesai dan dicentang. G1 (47/47 tes), G2 (32 rute + `ƒ Proxy`, 0 secret di `.next/static`), G4 (9/9 E2E Playwright lulus), dan G5 (20/20 kontras, steel 38,8% / violet 43,0% / orchid 18,1%) lulus. Siap lanjut ke Prompt 18 (`P3-03`, `P3-04`) setelah `/1allclear`.
 
 ---
 
@@ -2657,7 +2657,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
 
 ### Fase 3. Autentikasi dan Pengguna
 
-- [ ] **P3-01 Klien Supabase dan penjaga sesi** (ukuran M; bergantung: P2-10)
+- [x] **P3-01 Klien Supabase dan penjaga sesi** (ukuran M; bergantung: P2-10)
   - Kerjakan:
     - `lib/supabase/server.ts`, `browser.ts`, `proxy.ts` (paket `@supabase/ssr`); `proxy.ts` menyegarkan sesi dan mengarahkan tamu ke `/masuk`. `lib/auth/roles.ts`: `getSessionUser()`, `requireRole(roles)`.
     - `lib/supabase/admin.ts` (`server-only`, kunci service role) hanya diimpor oleh action pembuatan pengguna (P3-04).
@@ -2666,7 +2666,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - `requireRole` menolak peran yang tidak sesuai.
     - Pemeriksaan bundel klien tidak menemukan `service_role`.
 
-- [ ] **P3-02 Login dan sandi** (ukuran M; bergantung: P3-01)
+- [x] **P3-02 Login dan sandi** (ukuran M; bergantung: P3-01)
   - Kerjakan:
     - Halaman `/masuk` (email, sandi), `/atur-sandi` (wajib setelah sandi sementara), `/lupa-sandi`, keluar. Galat umum tanpa membocorkan akun. Batas waktu sesi menurut `SESSION_IDLE_MINUTES`.
     - Uji E2E: login berhasil, sandi salah, sesi berakhir, pengguna nonaktif ditolak.
@@ -3380,6 +3380,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Gerbang Fase 2 telah diverifikasi otomatis (15/15 migrasi sinkron, 28/28 RLS aktif, 0 fungsi anon, 119/119 assertion, konkurensi 8 serentak + kedaluwarsa via Auth JWT nyata, G1 + G2 hijau); (2) Bila ingin menyinkronkan ke GitHub sebelum masuk Fase 3, jalankan `git push origin main` (atau minta saya mendorongnya); (3) Awali Prompt 17 (`P3-01`, `P3-02` — Klien Supabase, penjaga sesi, dan halaman login) dengan `/1allclear`.
 - Langkah berikutnya: Verifikasi Gerbang Fase 2, lalu awali Prompt 17 (`P3-01`, `P3-02` — Fase 3 Autentikasi dan Pengguna) dengan `/1allclear`.
 
+### [2026-11-26 18:36] Prompt 17 | Task: P3-01, P3-02 | Status: SELESAI
+- Dikerjakan: (P3-01) Membuat `lib/supabase/browser.ts`, `lib/supabase/admin.ts` (`server-only`), `lib/supabase/proxy.ts` + root `proxy.ts` (penyegaran sesi `@supabase/ssr`, pengalihan tamu ke `/masuk`, pengecekan batas idle `ds_last_activity` terhadap `SESSION_IDLE_MINUTES`, pengalihan wajib `/atur-sandi` bila `must_change_password`), `lib/auth/role-config.ts` (konfigurasi peran & multi-role aman klien), `lib/auth/session.ts` + `lib/auth/roles.ts` (`getSessionUser`, `requireRole`, `requirePageRole`, `ForbiddenError`), serta memasang penjaga sesi nyata di `app/(app)/layout.tsx` dan pengalihan beranda peran di `app/(app)/page.tsx` dengan `await connection()` dalam batas `<Suspense>` agar selaras Next.js 16 `cacheComponents`. (P3-02) Membangun `lib/validation/auth.ts`, pesan `MESSAGES.auth` di `lib/messages.ts`, halaman & Server Action `/masuk` (galat generik identik untuk email tak ada maupun sandi salah, penolakan akun nonaktif), `/atur-sandi` (minimal 10 karakter + reset flag `must_change_password`), `/lupa-sandi` (pesan netral anti-enumerasi), serta tombol Keluar nyata (`app/(app)/actions.ts`) pada `AppShell` (menggantikan pemilih peran sementara Fase 1). Memperbarui `tests/unit/auth-roles.test.ts`, `tests/e2e/helpers/auth-fixtures.ts`, `tests/e2e/auth.spec.ts`, dan `tests/e2e/a11y-and-shots.spec.ts` memakai autentikasi Supabase nyata.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 16 file, 47/47 tes lulus dalam 3,73 s). G2 LULUS (`npm run build`: 32 rute + `ƒ Proxy`, `0` kemunculan `service_role|SUPABASE_SECRET` di `.next/static`). G4 LULUS (`npm run test:e2e`: **9/9 tes Playwright lulus** dalam 1,9 menit — tamu → `/masuk`, galat login identik, login & keluar 3 peran, akun nonaktif ditolak, idle timeout → `/masuk?alasan=sesi_berakhir`, ganti sandi sementara `/atur-sandi`, 5 layar × 2 ukuran axe 0 pelanggaran, cetak A4). G5 LULUS (`check:contrast`: 20/20 lulus; `check:color-share` 10 PNG nyata: rata-rata steel 38,8%, violet 43,0%, orchid 18,1% — LULUS). Delivery Gate `antislop` (mode during): PASS pada `/masuk`, `/atur-sandi`, `/lupa-sandi`, dan `AppShell`.
+- File utama: `proxy.ts`, `lib/supabase/browser.ts`, `lib/supabase/admin.ts`, `lib/supabase/proxy.ts`, `lib/auth/role-config.ts`, `lib/auth/session.ts`, `lib/auth/roles.ts`, `lib/validation/auth.ts`, `lib/messages.ts`, `components/domain/app-shell.tsx`, `components/domain/index.ts`, `app/(app)/layout.tsx`, `app/(app)/page.tsx`, `app/(app)/actions.ts`, `app/(auth)/masuk/*`, `app/(auth)/atur-sandi/*`, `app/(auth)/lupa-sandi/*`, `playwright.config.ts`, `tests/unit/auth-roles.test.ts`, `tests/unit/shell-and-print.test.tsx`, `tests/e2e/helpers/auth-fixtures.ts`, `tests/e2e/auth.spec.ts`, `tests/e2e/a11y-and-shots.spec.ts`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: (1) Memisahkan metadata peran aman-klien ke `lib/auth/role-config.ts` agar `lib/auth/roles.ts` (`server-only`) tidak pernah terseret ke bundel klien; (2) Memakai `await connection()` di dalam batas `<Suspense>` pada komponen pembaca sesi agar selaras dengan Next.js 16 `cacheComponents: true` tanpa peringatan `Date.now()`; (3) Cookie `ds_last_activity` memakai `secure: protocol === "https:"` agar aman di HTTPS produksi sekaligus tetap berfungsi di `http://127.0.0.1` lokal.
+- Hasil ukur: 47/47 uji unit lulus (3,73 s); 9/9 uji E2E Playwright lulus (1,9 m); 20/20 kontras lulus; proporsi warna 38,8% steel / 43,0% violet / 18,1% orchid (LULUS); 0 kemunculan `service_role|SUPABASE_SECRET` di `.next/static`; 0 pengguna uji E2E tertinggal di DEV.
+- Cek manual untuk pemilik: (1) Jalankan `npm run dev` dan buka `http://localhost:3000/pesanan` tanpa login → pastikan langsung dialihkan ke `/masuk`; (2) Coba masuk dengan email sembarang di `/masuk` → pastikan tampil pesan umum `"Email atau kata sandi tidak sesuai."`; (3) Siapkan **LANGKAH PEMILIK 2** (buat 1 akun pemilik pertama di Supabase Auth Dashboard; skrip `scripts/bootstrap-owner.sql` dibuat di Prompt 18 `P3-03`); (4) Awali Prompt 18 (`P3-03`, `P3-04`) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 18 (`P3-03`, `P3-04` — Pemilik pertama dan manajemen pengguna) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3403,8 +3412,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 13 | 2 | P2-07 | Migrasi 0010: alur | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 14 | 2 | P2-08 | Migrasi 0011 sampai 0015 | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 15 | 2 | P2-09 | Uji SQL | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | MENUNGGU | 2026-11-26 | P2-10 & P2-11 selesai & dicentang; Fase 2 tuntas (G1 43/43, G2 32 rute, G3 119/119 + PostgREST/JWT konkurensi 3/8 & kedaluwarsa LULUS) |
-| 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | BELUM | | |
+| 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 2 selesai |
+| 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | MENUNGGU | 2026-11-26 | P3-01 & P3-02 selesai & dicentang; G1 (47/47), G2 (32 rute + Proxy, 0 secret klien), G4 (9/9 E2E), G5 (38,8/43,0/18,1) lulus |
 | 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | BELUM | | |
 | 19 | 3 | P3-05 | Profil dan uji izin UI | BELUM | | |
 | 20 | 4 | P4-01, P4-02 | Pengaturan studio dan kategori | BELUM | | |
