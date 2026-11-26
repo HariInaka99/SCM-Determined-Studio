@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 2 (Database dan Keamanan) |
-| Prompt aktif | 08 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P2-02, P2-03 (Prompt 09: Migrasi 0001 sampai 0004) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 08: P2-00 & P2-01 selesai) |
-| Blocker | Tidak ada (catatan: Docker Desktop & PostgreSQL 16 lokal belum terpasang, sehingga jalur uji SQL lokal `db:test:pg` memberi pesan jelas; migrasi dapat diuji/push ke project DEV `tfzkntvzutqlisnngbwe`) |
+| Prompt aktif | 09 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P2-04 (Prompt 10: Migrasi 0005 sampai 0007) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 09: P2-02 & P2-03 selesai) |
+| Blocker | Tidak ada |
 | Langkah pemilik yang menunggu | LANGKAH PEMILIK 2 (buat akun pemilik pertama di Supabase DEV), sebelum Prompt 18 |
 
-Ringkasan: Gerbang Fase 1 disetujui via `/1allclear`. `P2-00` terverifikasi penuh (`.env.local` terisi, `Determined Studio` / `tfzkntvzutqlisnngbwe` `linked: true`, pendaftaran mandiri nonaktif `disable_signup=true`). `P2-01` selesai: Supabase CLI `v3.4.0` terpasang, `supabase/config.jsonc` dikonfigurasi sesuai §9.5, `supabase/seed.sql` dan berkas uji SQL Lampiran F disalin ke `tests/sql/`, skrip `db:*` aktif, G1 (37/37 tes) dan `db:test:pg` lulus. Siap lanjut ke Prompt 09 (`P2-02`, `P2-03`) setelah `/1allclear`.
+Ringkasan: Prompt 08 disetujui via `/1allclear`. `P2-02` (migrasi `0001_foundation`, `0002_identity`) dan `P2-03` (migrasi `0003_master_data`, `0004_orders`) disalin persis §9.3, diterapkan ke Supabase DEV (`tfzkntvzutqlisnngbwe`), dan diverifikasi langsung (17 tabel public, trigger `on_auth_user_created`, fungsi `has_role`, serta 6 skenario pemicu `validate_order_item` dalam transaksi rollback). G1 (37/37 tes) lulus. Siap lanjut ke Prompt 10 (`P2-04`) setelah `/1allclear`.
 
 ---
 
@@ -2575,7 +2575,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - `supabase/config.toml` ada dan `enable_signup = false`.
     - `npm run db:test:pg` berjalan (walau belum ada migrasi) atau memberi pesan jelas bila PostgreSQL 16 tidak tersedia.
 
-- [ ] **P2-02 Migrasi 0001 dan 0002** (ukuran M; bergantung: P2-01)
+- [x] **P2-02 Migrasi 0001 dan 0002** (ukuran M; bergantung: P2-01)
   - Kerjakan:
     - Salin SQL §9.3 berkas 0001 dan 0002 persis ke `supabase/migrations/`.
     - Jalankan di lokal; pastikan trigger pengguna baru membuat profil.
@@ -2583,7 +2583,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Migrasi 0001 dan 0002 berjalan tanpa galat.
     - Tabel `profiles`, `user_roles`, `studio_settings` ada dan fungsi `has_role` dapat dipanggil.
 
-- [ ] **P2-03 Migrasi 0003 dan 0004** (ukuran M; bergantung: P2-02)
+- [x] **P2-03 Migrasi 0003 dan 0004** (ukuran M; bergantung: P2-02)
   - Kerjakan:
     - Salin 0003 (master data) dan 0004 (pesanan, item, revisi, riwayat, berkas desain).
     - Periksa pemicu `validate_order_item`: produk aktif, ukuran valid, personalisasi hanya kategori yang mendukung, kain berjenis fabric.
@@ -3308,6 +3308,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Jalankan `npx supabase projects list` di terminal dan pastikan `Determined Studio` (`tfzkntvzutqlisnngbwe`) tampil `linked: true`; (2) Buka `supabase/config.jsonc` dan pastikan `"enable_signup": false`, `"minimum_password_length": 10`, `"enable_confirmations": true`, dan `"schemas": ["public"]`; (3) Pastikan folder `tests/sql/` berisi `stub_supabase.sql` serta `00_setup.sql` sampai `03_flow3.sql`; (4) Awali Prompt 09 (`P2-02`, `P2-03` — Migrasi 0001 sampai 0004) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 09 (`P2-02`, `P2-03` — Migrasi 0001 sampai 0004) dengan `/1allclear`.
 
+### [2026-11-26 11:06] Prompt 09 | Task: P2-02, P2-03 | Status: SELESAI
+- Dikerjakan: Menyalin persis SQL §9.3 tanpa perubahan ke 4 berkas migrasi berurutan di `supabase/migrations/`: `20261105000100_0001_foundation.sql`, `20261105000200_0002_identity.sql`, `20261105000300_0003_master_data.sql`, dan `20261105000400_0004_orders.sql`. Mendorong keempat migrasi ke proyek Supabase DEV (`tfzkntvzutqlisnngbwe`) via `npx supabase db push --remote --yes`, lalu memverifikasi seluruh 17 tabel public, trigger `on_auth_user_created` (`handle_new_user`), fungsi `public.has_role`, serta 6 skenario pemicu `validate_order_item` (tolak `INVALID_ITEM:SIZE`, `INVALID_ITEM:PERSONALIZATION`, `INVALID_ITEM:SIZE_NOTE`, `INVALID_ITEM:FABRIC`, `INVALID_ITEM:PRODUCT`, dan terima baris PDH personal ukuran `KHUSUS` berserta `size_note`) melalui `npx supabase db query --remote` dalam transaksi `BEGIN ... ROLLBACK`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 13 file, 37/37 tes lulus dalam 6,16 s). G3: penerapan & verifikasi transaksi rollback di Supabase DEV (`tfzkntvzutqlisnngbwe`, Postgres 17.12) LULUS (4/4 migrasi tersinkron di `supabase migration list --remote`, 17 tabel public terverifikasi, semua assertion trigger lulus); `npm run db:test:pg` keluar bersih dengan pesan `psql` belum terpasang; jalur Docker `db:reset && db:test`: belum diuji.
+- File utama: `supabase/migrations/20261105000100_0001_foundation.sql`, `supabase/migrations/20261105000200_0002_identity.sql`, `supabase/migrations/20261105000300_0003_master_data.sql`, `supabase/migrations/20261105000400_0004_orders.sql`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Verifikasi trigger dan tabel dijalankan pada Supabase DEV dalam blok `BEGIN ... ROLLBACK` (tanpa meninggalkan baris uji) karena Docker Desktop dan PostgreSQL 16 lokal tidak terpasang di mesin kerja.
+- Hasil ukur: 4/4 migrasi terpasang di DEV; 17 tabel public terverifikasi; 6/6 kasus uji `validate_order_item` + trigger `handle_new_user` + `has_role` lulus; 37/37 uji unit lulus (6,16 s); Docker/psql lokal: belum diuji.
+- Cek manual untuk pemilik: (1) Buka Supabase Dashboard → **Database > Tables** (schema `public`) dan pastikan 17 tabel (dari `studio_settings`, `profiles`, `user_roles` sampai `orders`, `order_items`, `design_files`) tampil tanpa data uji tertinggal; (2) Jalankan `npx supabase migration list --remote` dan pastikan 4 migrasi (`20261105000100` sampai `20261105000400`) cocok antara kolom Local dan Remote; (3) Pastikan tidak ada perubahan isi SQL dibandingkan §9.3; (4) Awali Prompt 10 (`P2-04` — Migrasi 0005 sampai 0007) dengan `/1allclear`.
+- Langkah berikutnya: Awali Prompt 10 (`P2-04` — Migrasi 0005 sampai 0007) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3323,8 +3332,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 05 | 1 | P1-03 | Komponen dasar | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 06 | 1 | P1-04 | Komponen data | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 07 | 1 | P1-05, P1-06 | Shell aplikasi per peran dan kerangka cetak | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 1 selesai (+ perbaikan print:hidden `f2b5302`) |
-| 08 | 2 | P2-00, P2-01 | Supabase DEV dan init CLI | MENUNGGU | 2026-11-26 | P2-00 & P2-01 selesai & dicentang; G1 (37/37 tes) & `db:test:pg` lulus; CLI v3.4.0 ter-link ke `tfzkntvzutqlisnngbwe` |
-| 09 | 2 | P2-02, P2-03 | Migrasi 0001 sampai 0004 | BELUM | | |
+| 08 | 2 | P2-00, P2-01 | Supabase DEV dan init CLI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 09 | 2 | P2-02, P2-03 | Migrasi 0001 sampai 0004 | MENUNGGU | 2026-11-26 | P2-02 & P2-03 selesai & dicentang; 4 migrasi pushed & terverifikasi di DEV (17 tabel, trigger & pemicu item lulus), G1 (37/37) lulus |
 | 10 | 2 | P2-04 | Migrasi 0005 sampai 0007 | BELUM | | |
 | 11 | 2 | P2-05 | Migrasi 0008: fungsi inti | BELUM | | |
 | 12 | 2 | P2-06 | Migrasi 0009: stok dan persetujuan | BELUM | | |
