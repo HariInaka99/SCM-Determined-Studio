@@ -1,4 +1,3 @@
-export { AppShell, type AppShellProps } from "@/components/domain/app-shell";
 export { NumberStepper, type NumberStepperProps } from "@/components/domain/number-stepper";
 export { PageBanner, type PageBannerProps } from "@/components/domain/page-banner";
 export { PlaceholderPage, type PlaceholderPageProps } from "@/components/domain/placeholder-page";

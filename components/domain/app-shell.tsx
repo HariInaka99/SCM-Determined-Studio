@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Boxes,
@@ -11,19 +11,21 @@ import {
   ClipboardList,
   Database,
   LayoutDashboard,
+  LogOut,
   Scissors,
   Users,
 } from "lucide-react";
 import {
-  parseAppRole,
-  ROLE_HOME,
+  getHomeForRoles,
+  getNavItemsForRoles,
   ROLE_LABELS,
-  ROLE_NAV_ITEMS,
   type AppRole,
   type NavItem,
-} from "@/lib/auth/roles";
+} from "@/lib/auth/role-config";
 import { cn } from "@/lib/cn";
+import { MESSAGES } from "@/lib/messages";
 import { ToastProvider } from "@/components/ui/toast";
+import { logoutAction } from "@/app/(app)/actions";
 
 function NavIcon({ icon }: { icon: NavItem["icon"] }) {
   const cls = "h-5 w-5 shrink-0";
@@ -56,65 +58,42 @@ function isItemActive(pathname: string, item: NavItem): boolean {
   return pathname === item.href || pathname.startsWith(`${item.matchPrefix}/`);
 }
 
-function readCookieRole(): AppRole | null {
-  if (typeof document === "undefined") return null;
-  const match = document.cookie.match(/(?:^|;\s*)ds_dev_role=([^;]+)/);
-  if (!match) return null;
-  const value = decodeURIComponent(match[1]);
-  return value === "admin" || value === "produksi" || value === "pemilik" ? value : null;
-}
-
-function RouteAndRoleSync({
-  onRole,
-  onPathname,
-}: {
-  onRole: (role: AppRole) => void;
-  onPathname: (pathname: string) => void;
-}) {
+function PathnameSync({ onPathname }: { onPathname: (pathname: string) => void }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const peranParam = searchParams.get("peran");
-
   useEffect(() => {
     onPathname(pathname);
   }, [pathname, onPathname]);
-
-  useEffect(() => {
-    if (peranParam === "admin" || peranParam === "produksi" || peranParam === "pemilik") {
-      document.cookie = `ds_dev_role=${peranParam}; path=/; max-age=86400; SameSite=Lax`;
-      onRole(peranParam);
-      return;
-    }
-    const fromCookie = readCookieRole();
-    if (fromCookie) {
-      onRole(fromCookie);
-    }
-  }, [peranParam, onRole]);
-
   return null;
 }
 
+export type AppShellUser = {
+  fullName: string;
+  roles: AppRole[];
+};
+
 export type AppShellProps = {
-  initialRole?: AppRole;
+  user: AppShellUser;
   children: ReactNode;
 };
 
-export function AppShell({ initialRole = "pemilik", children }: AppShellProps) {
-  const router = useRouter();
-  const [role, setRole] = useState<AppRole>(() => parseAppRole(initialRole));
+export function AppShell({ user, children }: AppShellProps) {
   const [pathname, setPathname] = useState("");
-  const navItems = ROLE_NAV_ITEMS[role];
+  const [isLoggingOut, startLogout] = useTransition();
 
-  function handleRoleChange(nextRole: AppRole) {
-    setRole(nextRole);
-    document.cookie = `ds_dev_role=${nextRole}; path=/; max-age=86400; SameSite=Lax`;
-    router.push(ROLE_HOME[nextRole]);
+  const navItems = getNavItemsForRoles(user.roles);
+  const homeHref = getHomeForRoles(user.roles);
+  const roleSummary = user.roles.map((r) => ROLE_LABELS[r]).join(" · ");
+
+  function handleLogout() {
+    startLogout(async () => {
+      await logoutAction();
+    });
   }
 
   return (
     <ToastProvider>
       <Suspense fallback={null}>
-        <RouteAndRoleSync onRole={setRole} onPathname={setPathname} />
+        <PathnameSync onPathname={setPathname} />
       </Suspense>
       <div className="flex min-h-screen flex-col bg-canvas text-ink">
         <header
@@ -124,36 +103,31 @@ export function AppShell({ initialRole = "pemilik", children }: AppShellProps) {
           <div className="mx-auto flex min-h-16 max-w-screen-2xl items-center justify-between gap-3 px-4 py-2">
             <div className="flex min-w-0 items-center gap-3">
               <Link
-                href={ROLE_HOME[role]}
+                href={homeHref}
                 className="truncate text-base font-bold leading-6 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
               >
-                Determined Studio
+                {MESSAGES.app.name}
               </Link>
               <span className="hidden rounded-[var(--radius-control)] bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-700 sm:inline-flex">
                 SCM Internal
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="dev-role-select"
-                className="hidden text-xs font-semibold text-ink sm:inline"
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="hidden min-w-0 text-right sm:block">
+                <p className="truncate text-sm font-semibold leading-5 text-ink">{user.fullName}</p>
+                <p className="truncate text-xs font-medium leading-4 text-ink">{roleSummary}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                aria-busy={isLoggingOut || undefined}
+                className="inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-violet-700/40 bg-surface px-3.5 text-sm font-semibold text-violet-700 transition-colors duration-150 hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Peran
-              </label>
-              <select
-                id="dev-role-select"
-                aria-label="Pilih peran tampilan sementara"
-                value={role}
-                onChange={(event) => handleRoleChange(event.target.value as AppRole)}
-                className="min-h-11 rounded-[var(--radius-control)] border border-violet-700/40 bg-surface px-3 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
-              >
-                {(Object.keys(ROLE_LABELS) as AppRole[]).map((key) => (
-                  <option key={key} value={key}>
-                    {ROLE_LABELS[key]}
-                  </option>
-                ))}
-              </select>
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{isLoggingOut ? "Keluar..." : MESSAGES.auth.logoutButton}</span>
+              </button>
             </div>
           </div>
         </header>
@@ -166,7 +140,7 @@ export function AppShell({ initialRole = "pemilik", children }: AppShellProps) {
           >
             <nav className="space-y-1.5">
               <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-ink">
-                Menu {ROLE_LABELS[role]}
+                Menu {roleSummary}
               </p>
               {navItems.map((item) => {
                 const active = isItemActive(pathname, item);
@@ -190,10 +164,8 @@ export function AppShell({ initialRole = "pemilik", children }: AppShellProps) {
             </nav>
 
             <div className="rounded-[var(--radius-control)] bg-steel-100 p-3 text-xs text-steel-700">
-              <p className="font-semibold text-ink">Mode Pratinjau Peran</p>
-              <p className="mt-0.5 leading-4">
-                Autentikasi dan izin basis data diaktifkan di Fase 3.
-              </p>
+              <p className="truncate font-semibold text-ink">{user.fullName}</p>
+              <p className="mt-0.5 leading-4">Peran: {roleSummary}</p>
             </div>
           </aside>
 
@@ -207,8 +179,17 @@ export function AppShell({ initialRole = "pemilik", children }: AppShellProps) {
           aria-label="Navigasi bawah"
           className="fixed right-0 bottom-0 left-0 z-30 border-t border-steel-700/25 bg-steel-500 text-ink lg:hidden print:hidden"
         >
-          <ul className={cn("grid", navItems.length === 3 ? "grid-cols-3" : "grid-cols-5")}>
-            {navItems.map((item) => {
+          <ul
+            className={cn(
+              "grid",
+              navItems.length <= 3
+                ? "grid-cols-3"
+                : navItems.length === 4
+                  ? "grid-cols-4"
+                  : "grid-cols-5",
+            )}
+          >
+            {navItems.slice(0, 5).map((item) => {
               const active = isItemActive(pathname, item);
               return (
                 <li key={item.href}>
