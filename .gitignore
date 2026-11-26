@@ -42,6 +42,9 @@ yarn-error.log*
 # local reference clone (skills are installed in .agents/skills/)
 /anti-slop/
 
+# supabase cli temporary state
+/supabase/.temp/
+
 # vercel
 .vercel
 

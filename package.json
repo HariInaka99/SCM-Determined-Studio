@@ -13,11 +13,11 @@
     "test:a11y": "playwright test tests/e2e/a11y-and-shots.spec.ts",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:color-share": "node scripts/run-color-share.mjs",
-    "db:reset": "node -e \"console.log('db:reset belum tersedia')\"",
-    "db:test": "node -e \"console.log('db:test belum tersedia')\"",
-    "db:test:pg": "node -e \"console.log('db:test:pg belum tersedia')\"",
-    "db:types": "node -e \"console.log('db:types belum tersedia')\"",
-    "db:push": "node -e \"console.log('db:push belum tersedia')\"",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:test:pg": "node scripts/db-test-pg.mjs",
+    "db:types": "node scripts/db-types.mjs",
+    "db:push": "supabase db push --remote",
     "backup": "node -e \"console.log('backup belum tersedia')\""
   },
   "dependencies": {
@@ -43,6 +43,7 @@
     "eslint-config-next": "16.4.3",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.1",
+    "supabase": "^3.4.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.2"
