@@ -90,14 +90,14 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 
 | Item | Nilai |
 |---|---|
-| Fase aktif | Fase 2 (Database dan Keamanan) |
-| Prompt aktif | 15 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P2-10, P2-11 (Prompt 16: Tipe TypeScript Supabase, pembungkus RPC, dan uji konkurensi/kedaluwarsa di DEV) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 15: P2-09 uji SQL 119 assertion & konkurensi 8 serentak lulus) |
+| Fase aktif | Fase 2 (Database dan Keamanan — selesai, menunggu Gerbang Fase 2 & `/1allclear` untuk masuk Fase 3) |
+| Prompt aktif | 16 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P3-01, P3-02 (Prompt 17, Fase 3: Autentikasi dan Pengguna) |
+| Terakhir diperbarui | 26 November 2026 (Prompt 16: P2-10 & P2-11 selesai; Fase 2 tuntas) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | LANGKAH PEMILIK 2 (buat akun pemilik pertama di Supabase DEV), sebelum Prompt 18 |
+| Langkah pemilik yang menunggu | Verifikasi Gerbang Fase 2 sebelum Prompt 17; **LANGKAH PEMILIK 2** (buat akun pemilik pertama di Supabase DEV) sebelum Prompt 18 |
 
-Ringkasan: Prompt 14 disetujui via `/1allclear`. `P2-09` selesai dan dicentang: port skenario T01 sampai T24 disimpan ke `supabase/tests/t01_t24_flow.test.sql` (mempertahankan seluruh 119 nama assertion Lampiran F) dan dihubungkan ke `scripts/db-test-dev.mjs` + `scripts/db-test-pg.mjs`. Gate G3 (`npm run db:test:pg`) lulus penuh pada Supabase DEV: **119/119 assertion lulus (0 gagal)** dan **konkurensi 8 penerimaan serentak lulus (tepat 3 diterima, 5 ditolak, total reservasi 9 m)**. G1 (39/39 tes) lulus. Siap lanjut ke Prompt 16 (`P2-10`, `P2-11`) setelah `/1allclear`.
+Ringkasan: Seluruh task Fase 2 (`P2-00` sampai `P2-11`) selesai dan dicentang. `lib/supabase/types.ts` dibangkitkan dari DEV, `lib/supabase/server.ts` & `lib/rpc.ts` (`callRpc` bertipe untuk seluruh 27 fungsi Lampiran B + pemeta 49 kode Lampiran A) teruji (43/43 tes unit), G2 (`npm run build`: 32 rute, 0 secret di `.next/static`), G3 (119/119 assertion T01–T24 lulus), dan `tests/sql/concurrency.mjs` via Supabase Auth JWT + PostgREST nyata lulus (8 serentak → tepat 3 diterima, 5 ditolak, reservasi 9 m; kedaluwarsa reservasi → pembatalan otomatis + pelepasan reservasi). Siap melewati Gerbang Fase 2 dan lanjut ke Prompt 17 (`P3-01`, `P3-02`) setelah `/1allclear`.
 
 ---
 
@@ -160,8 +160,8 @@ Versi terbaru di npm per 4 November 2026 hanya rujukan. Versi yang dipakai adala
 | react, react-dom | 19.x | 19.3.1 | `19.3.0`, `19.3.0` |
 | typescript | versi yang dibawa create-next-app; `strict: true` | 7.0.2 | `^5` terpasang `5.9.3` (`strict: true` aktif di `tsconfig.json`) |
 | tailwindcss, @tailwindcss/postcss | 4.x | 4.3.4 | `tailwindcss` `^4` (`4.3.3`); `@tailwindcss/postcss` belum terpasang, diganti `@tailwindcss/turbopack` `^4` (`4.3.3`) di `package.json` & `next.config.ts` |
-| @supabase/supabase-js | 2.x | 2.118.0 | Belum terpasang |
-| @supabase/ssr | 0.x | 0.12.7 | Belum terpasang |
+| @supabase/supabase-js | 2.x | 2.118.0 | `2.119.2` (terpasang di P2-10) |
+| @supabase/ssr | 0.x | 0.12.7 | `0.12.7` (terpasang di P2-10) |
 | zod | 4.x | 4.6.7 | `4.6.7` (terpasang di `package.json` bersama `server-only@0.0.1` pada P0-04) |
 | react-hook-form, @hookform/resolvers | 7.x | 7.91.0, 7.0.2 | Belum terpasang |
 | vitest | versi stabil terbaru | 5.1.0 | `5.1.2` (terpasang di P0-03 bersama `prettier@3.10.1` dan `@types/node@22.20.7`) |
@@ -2639,7 +2639,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - 119 assertion (atau setara pgTAP) lulus.
     - Skrip konkurensi (8 penerimaan serentak) lulus: tepat 3 diterima.
 
-- [ ] **P2-10 Tipe dan pembungkus RPC** (ukuran M; bergantung: P2-08)
+- [x] **P2-10 Tipe dan pembungkus RPC** (ukuran M; bergantung: P2-08)
   - Kerjakan:
     - `npm run db:types`; buat `lib/supabase/types.ts`. Implementasikan `lib/rpc.ts` (§8.2) dan lengkapi `mapDbError` dengan seluruh kode Lampiran A.
     - Uji unit: hasil `ok:false` dengan `detail` diteruskan; exception diubah menjadi pesan.
@@ -2647,7 +2647,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - `callRpc` bertipe untuk semua fungsi Lampiran B.
     - Uji pemeta galat lulus untuk semua kode.
 
-- [ ] **P2-11 Konkurensi dan kedaluwarsa di DEV** (ukuran M; bergantung: P2-09)
+- [x] **P2-11 Konkurensi dan kedaluwarsa di DEV** (ukuran M; bergantung: P2-09)
   - Kerjakan:
     - Skrip Node (`tests/sql/concurrency.mjs`) yang memanggil `accept_order` paralel terhadap DEV dengan akun uji; verifikasi hasil dan total reservasi.
     - Uji manual pelepasan reservasi: set `expires_at` lampau pada pesanan uji, jalankan fungsi atau tunggu cron, verifikasi pembatalan.
@@ -3371,6 +3371,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Seluruh 119 assertion T01–T24, uji konkurensi 8 serentak, pemeriksaan kebersihan DEV, dan `supabase migration list --remote` sudah dijalankan otomatis dan lulus semua; (2) Awali Prompt 16 (`P2-10`, `P2-11` — penutup Fase 2: tipe TypeScript, `lib/rpc.ts`, dan `tests/sql/concurrency.mjs` + uji kedaluwarsa di DEV) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 16 (`P2-10`, `P2-11` — penutup Fase 2) dengan `/1allclear`.
 
+### [2026-11-26 13:18] Prompt 16 | Task: P2-10, P2-11 | Status: SELESAI
+- Dikerjakan: (P2-10) Memasang `@supabase/supabase-js@2.119.2` dan `@supabase/ssr@0.12.7` (whitelist §3.2); menjalankan `npm run db:types` untuk membangkitkan `lib/supabase/types.ts` langsung dari skema `public` Supabase DEV (seluruh 28 tabel, 6 view, dan 29 fungsi); membuat klien server SSR `lib/supabase/server.ts` (`server-only`) dan pembungkus RPC bertipe `lib/rpc.ts` (§8.2: `callRpc`, `RpcResult`, `RpcFunctionName`, `RpcArgs`, `RpcReturn` yang meneruskan `detail` pada hasil bisnis negatif `ok:false` serta memetakan exception Postgres lewat `mapDbError`); membuat uji unit `tests/unit/rpc.test.ts` (mencakup seluruh 27 fungsi publik Lampiran B, `ok:true`, `ok:false` + `detail`, dan exception Postgres). (P2-11) Membuat dan menjalankan skrip `tests/sql/concurrency.mjs` memakai akun uji sementara melalui Supabase Auth (`signInWithPassword` + JWT PostgREST nyata): 8 panggilan paralel `accept_order` pada stok 10 m (3 m/pesanan) dan uji kedaluwarsa reservasi (`expires_at = now() - interval '1 hour'` → `private.release_expired_reservations()`) beserta pembersihan otomatis seluruh data & akun uji di blok `finally`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 15 file, 43/43 tes lulus dalam 7,51 s). G2 LULUS (`npm run build`: 32 rute terkompilasi; 0 kemunculan `service_role|SUPABASE_SECRET` di `.next/static`). G3 LULUS PENUH: `node tests/sql/concurrency.mjs` LULUS pada DEV (JWT PostgREST nyata: `diterima=3`, `ditolak=5`, `total_reservasi=9 m`; kedaluwarsa: `released_orders=1`, `target_status='cancelled'`, `cancel_reason='Batas waktu DP terlewat (otomatis)'`, `target_released_res=1`, `others_still_accepted=2`, `remaining_reserved=6.000`); `npm run db:test:pg` LULUS 119/119 assertion T01–T24 + konkurensi 8 serentak; `npx supabase migration list --remote` 15/15 sinkron. Jalur Docker lokal: belum diuji.
+- File utama: `lib/supabase/types.ts`, `lib/supabase/server.ts`, `lib/rpc.ts`, `scripts/db-types.mjs`, `tests/unit/rpc.test.ts`, `tests/sql/concurrency.mjs`, `package.json`, `package-lock.json`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: Menambahkan `lib/supabase/server.ts` sejak `P2-10` agar `lib/rpc.ts` (§8.2) langsung bertipe terhadap klien SSR Supabase nyata; berkas klien browser, proxy sesi, dan admin akan dilanjutkan di `P3-01`.
+- Hasil ukur: 43/43 uji unit lulus (7,51 s); 119/119 assertion SQL T01–T24 lulus (0 gagal); konkurensi DEV (PostgREST + JWT): `diterima=3`, `ditolak=5`, `total_reservasi=9 m`; kedaluwarsa reservasi DEV: `released_orders=1`, `target_status=cancelled`, `remaining_reserved=6 m`; 0 secret di `.next/static`; 15/15 migrasi sinkron.
+- Cek manual untuk pemilik: (1) Gerbang Fase 2 telah diverifikasi otomatis (15/15 migrasi sinkron, 28/28 RLS aktif, 0 fungsi anon, 119/119 assertion, konkurensi 8 serentak + kedaluwarsa via Auth JWT nyata, G1 + G2 hijau); (2) Bila ingin menyinkronkan ke GitHub sebelum masuk Fase 3, jalankan `git push origin main` (atau minta saya mendorongnya); (3) Awali Prompt 17 (`P3-01`, `P3-02` — Klien Supabase, penjaga sesi, dan halaman login) dengan `/1allclear`.
+- Langkah berikutnya: Verifikasi Gerbang Fase 2, lalu awali Prompt 17 (`P3-01`, `P3-02` — Fase 3 Autentikasi dan Pengguna) dengan `/1allclear`.
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3393,8 +3402,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 12 | 2 | P2-06 | Migrasi 0009: stok dan persetujuan | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 13 | 2 | P2-07 | Migrasi 0010: alur | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 14 | 2 | P2-08 | Migrasi 0011 sampai 0015 | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
-| 15 | 2 | P2-09 | Uji SQL | MENUNGGU | 2026-11-26 | P2-09 selesai & dicentang; G3 lulus 119/119 assertion T01–T24 (0 gagal) + konkurensi 8 serentak (3 diterima, 5 ditolak, 9 m), G1 (39/39) lulus |
-| 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | BELUM | | |
+| 15 | 2 | P2-09 | Uji SQL | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
+| 16 | 2 | P2-10, P2-11 | Tipe, pembungkus RPC, dan uji konkurensi | MENUNGGU | 2026-11-26 | P2-10 & P2-11 selesai & dicentang; Fase 2 tuntas (G1 43/43, G2 32 rute, G3 119/119 + PostgREST/JWT konkurensi 3/8 & kedaluwarsa LULUS) |
 | 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | BELUM | | |
 | 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | BELUM | | |
 | 19 | 3 | P3-05 | Profil dan uji izin UI | BELUM | | |
