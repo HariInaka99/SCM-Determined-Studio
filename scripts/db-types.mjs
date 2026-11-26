@@ -4,14 +4,17 @@ import path from "node:path";
 
 const useLocal = process.argv.includes("--local");
 const outPath = path.resolve("lib/supabase/types.ts");
-const args = ["supabase", "gen", "types", "--lang=typescript", "--schema=public"];
+const supaArgs = ["supabase", "gen", "types", "--lang=typescript", "--schema=public"];
 if (!useLocal) {
-  args.push("--remote");
+  supaArgs.push("--remote");
 }
 
-const res = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", args, {
+const bin = process.platform === "win32" ? "cmd.exe" : "npx";
+const args = process.platform === "win32" ? ["/c", "npx", ...supaArgs] : supaArgs;
+
+const res = spawnSync(bin, args, {
   encoding: "utf8",
-  shell: process.platform === "win32",
+  maxBuffer: 10 * 1024 * 1024,
 });
 
 if (res.status !== 0) {
