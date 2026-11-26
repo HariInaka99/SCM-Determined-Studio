@@ -255,7 +255,13 @@ export function UserManagementClient({
                 label="Nama lengkap"
                 placeholder="Mis. Nama staf admin atau produksi"
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  if (fieldErrors.fullName) {
+                    setFieldErrors((prev) => ({ ...prev, fullName: undefined }));
+                  }
+                  if (formError) setFormError(null);
+                }}
                 error={fieldErrors.fullName}
                 required
               />
@@ -265,7 +271,13 @@ export function UserManagementClient({
                 label="Email akun"
                 placeholder="staf@studio.id"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }
+                  if (formError) setFormError(null);
+                }}
                 error={fieldErrors.email}
                 required
               />
