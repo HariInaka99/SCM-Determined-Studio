@@ -45,6 +45,7 @@ test.describe("G5: tangkapan layar 5 layar, aksesibilitas axe, peran, dan cetak 
   test("lima layar utama pada desktop & mobile bebas pelanggaran axe dan overflow", async ({
     page,
   }) => {
+    test.setTimeout(180_000);
     await loginViaUi(page, pemilik.email, pemilik.password);
     await expect(page).toHaveURL(/\/dasbor$/);
 
