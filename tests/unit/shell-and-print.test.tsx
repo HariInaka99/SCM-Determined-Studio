@@ -3,7 +3,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PrintSheet } from "@/components/print";
-import { ROLE_HOME, ROLE_NAV_ITEMS, parseAppRole } from "@/lib/auth/roles";
+import { ROLE_HOME, ROLE_NAV_ITEMS, parseAppRole } from "@/lib/auth/role-config";
 
 describe("shell peran, kerangka cetak, dan penghapusan rute /dev (P1-05, P1-06)", () => {
   it("menyediakan menu navigasi berbeda untuk admin, produksi, dan pemilik sesuai §15 P1-05", () => {

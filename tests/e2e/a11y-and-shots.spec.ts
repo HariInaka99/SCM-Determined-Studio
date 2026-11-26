@@ -2,6 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import {
+  createTemporaryUsers,
+  deleteTemporaryUsers,
+  loginViaUi,
+  type TestAccount,
+} from "@/tests/e2e/helpers/auth-fixtures";
 
 const SHOTS_DIR = path.resolve("tests/e2e/__shots__");
 
@@ -18,16 +24,32 @@ const VIEWPORTS = [
   { suffix: "mobile", width: 390, height: 844 },
 ];
 
-test.beforeAll(() => {
+let pemilik: TestAccount;
+let admin: TestAccount;
+let produksi: TestAccount;
+
+test.beforeAll(async () => {
   fs.mkdirSync(SHOTS_DIR, { recursive: true });
+  [pemilik, admin, produksi] = await createTemporaryUsers([
+    { tag: "a11y-pemilik", fullName: "CONTOH Pemilik A11y", roles: ["pemilik"] },
+    { tag: "a11y-admin", fullName: "CONTOH Admin A11y", roles: ["admin"] },
+    { tag: "a11y-produksi", fullName: "CONTOH Produksi A11y", roles: ["produksi"] },
+  ]);
+});
+
+test.afterAll(async () => {
+  await deleteTemporaryUsers([admin?.id, produksi?.id, pemilik?.id].filter(Boolean));
 });
 
 test.describe("G5: tangkapan layar 5 layar, aksesibilitas axe, peran, dan cetak A4", () => {
-  for (const screen of FIVE_SCREENS) {
-    for (const vp of VIEWPORTS) {
-      test(`${screen.name} (${vp.width}x${vp.height}) — a11y + no overflow + shot`, async ({
-        page,
-      }) => {
+  test("lima layar utama pada desktop & mobile bebas pelanggaran axe dan overflow", async ({
+    page,
+  }) => {
+    await loginViaUi(page, pemilik.email, pemilik.password);
+    await expect(page).toHaveURL(/\/dasbor$/);
+
+    for (const screen of FIVE_SCREENS) {
+      for (const vp of VIEWPORTS) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto(screen.url, { waitUntil: "networkidle" });
 
@@ -55,28 +77,38 @@ test.describe("G5: tangkapan layar 5 layar, aksesibilitas axe, peran, dan cetak 
             seriousOrCritical.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })),
           )}`,
         ).toEqual([]);
-      });
+      }
     }
-  }
+  });
 
-  test("navigasi berbeda per peran (admin, produksi, pemilik)", async ({ page }) => {
+  test("navigasi berbeda per peran nyata (admin, produksi, pemilik)", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
 
-    await page.goto("/pesanan?peran=admin", { waitUntil: "networkidle" });
-    const adminNav = await page.locator("aside nav a").allTextContents();
-    expect(adminNav).toEqual(["Pesanan", "Stok", "Pelanggan"]);
+    await loginViaUi(page, admin.email, admin.password);
+    await expect(page).toHaveURL(/\/pesanan$/, { timeout: 15_000 });
+    await expect(page.locator("aside nav a")).toHaveText(["Pesanan", "Stok", "Pelanggan"], {
+      timeout: 15_000,
+    });
 
-    await page.goto("/produksi?peran=produksi", { waitUntil: "networkidle" });
-    const produksiNav = await page.locator("aside nav a").allTextContents();
-    expect(produksiNav).toEqual(["Antrean", "Stok", "Opname"]);
+    await loginViaUi(page, produksi.email, produksi.password);
+    await expect(page).toHaveURL(/\/produksi$/, { timeout: 15_000 });
+    await expect(page.locator("aside nav a")).toHaveText(["Antrean", "Stok", "Opname"], {
+      timeout: 15_000,
+    });
 
-    await page.goto("/dasbor?peran=pemilik", { waitUntil: "networkidle" });
-    const pemilikNav = await page.locator("aside nav a").allTextContents();
-    expect(pemilikNav).toEqual(["Dasbor", "Pesanan", "Persetujuan", "Laporan", "Master"]);
+    await loginViaUi(page, pemilik.email, pemilik.password);
+    await expect(page).toHaveURL(/\/dasbor$/, { timeout: 15_000 });
+    await expect(page.locator("aside nav a")).toHaveText(
+      ["Dasbor", "Pesanan", "Persetujuan", "Laporan", "Master"],
+      { timeout: 15_000 },
+    );
   });
 
   test("PrintSheet A4 pada media cetak menyembunyikan navigasi dan bayangan", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
+    await loginViaUi(page, pemilik.email, pemilik.password);
+    await expect(page).toHaveURL(/\/dasbor$/);
+
     await page.goto("/pesanan/contoh-1/spk", { waitUntil: "networkidle" });
     await page.emulateMedia({ media: "print" });
 
