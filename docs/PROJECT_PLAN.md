@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 4 (Master Data) |
-| Prompt aktif | 20 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P4-03 (Prompt 21: Produk dan kebutuhan kain per ukuran) |
-| Terakhir diperbarui | 26 November 2026 (Prompt 20: P4-01 & P4-02 selesai) |
+| Prompt aktif | 21 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P4-04 (Prompt 22: Bahan, pengganti, dan konsumsi) |
+| Terakhir diperbarui | 28 November 2026 (Prompt 21: P4-03 selesai) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Cek manual `/master/pengaturan` dan `/master/kategori` sebelum Prompt 21 |
+| Langkah pemilik yang menunggu | Cek manual `/master/produk` (produk PDH S–XXXL + `KHUSUS` dan daftar produk belum siap) sebelum Prompt 22 |
 
-Ringkasan: Gerbang Fase 3 (`18` & `19`) disetujui via `/1allclear`. `P4-01` (halaman `/master/pengaturan`: identitas studio, rekening BCA & Mandiri, persen DP, buangan kain, masa reservasi, toleransi opname, pemeriksa kedua, penanda `default, belum dikonfirmasi pemilik`, validasi Zod + constraint DB `23514`, serta tampilan riwayat `audit_logs`) dan `P4-02` (halaman `/master/kategori`: daftar kategori, penyunting ukuran terurut Naik/Turun/Hapus/Tambah, penjelasan ukuran `KHUSUS` otomatis, personalisasi PDH/PDL, penolakan `recipient_label` pada Kaos Sablon) selesai dan dicentang. G1 (56/56 tes), G2 (33 rute + `ƒ Proxy`, 0 secret klien), E2E P4-01/P4-02 (3/3 lulus), dan G5 (20/20 kontras, 3/3 `test:a11y`, steel 38,9% / violet 43,0% / orchid 18,1%) lulus. Siap lanjut ke Prompt 21 (`P4-03`) setelah `/1allclear`.
+Ringkasan: Prompt 20 (`P4-01` & `P4-02`) disetujui via `/1allclear`. `P4-03` (halaman `/master/produk`: daftar produk per kategori, catatan teknik, status aktif, editor matriks kebutuhan kain bersih per ukuran dalam satuan meter termasuk baris opsional `KHUSUS`, estimasi buangan kain dari `studio_settings`, panel **Daftar Produk Belum Siap** dengan tombol `Lengkapi Spesifikasi`, serta filter kategori, pencarian, dan kesiapan) selesai dan dicentang. G1 (19 file, 61/61 tes), G2 (33 rute + `ƒ Proxy`, 0 secret klien), E2E P4-03 (2/2 lulus termasuk cek `preview_stock` D-10 dan axe/overflow 1366 px & 360 px), dan G5 (20/20 kontras, 3/3 `test:a11y`, steel 38,9% / violet 43,0% / orchid 18,1%) lulus. Siap lanjut ke Prompt 22 (`P4-04`) setelah `/1allclear`.
 
 ---
 
@@ -2714,7 +2714,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Pemilik mengubah ukuran dan personalisasi PDH.
     - Kaos tetap menolak `recipient_label`.
 
-- [ ] **P4-03 Produk dan kebutuhan kain per ukuran** (ukuran L; bergantung: P4-02)
+- [x] **P4-03 Produk dan kebutuhan kain per ukuran** (ukuran L; bergantung: P4-02)
   - Kerjakan:
     - Halaman `/master/produk`: produk milik kategori, catatan teknik, aktif. Editor matriks kebutuhan kain per ukuran (`product_size_specs`) dengan satuan meter; baris `KHUSUS` opsional.
     - Peringatan bila ukuran baku sebuah produk belum punya spesifikasi kain.
@@ -3407,6 +3407,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Jalankan `npm run dev`, login sebagai pemilik, lalu klik menu **Master** → tab **Pengaturan** (`/master/pengaturan`): pastikan tampil badge kuning `default, belum dikonfirmasi pemilik`, coba isi Persen DP `120` lalu klik Simpan (harus ditolak di form), kemudian masukkan nilai valid dan klik **Simpan Pengaturan Studio** → pastikan status berubah menjadi `Terkonfirmasi pemilik` dan muncul entri baru di **Riwayat Perubahan Terakhir (Audit Log)**; (2) Pindah ke tab **Kategori** (`/master/kategori`): pastikan 4 kategori awal (`Kaos Sablon`, `Kemeja Korsa`, `PDH`, `PDL`) tampil dengan PDH & PDL berstatus `Personalisasi aktif` dan Kaos Sablon berstatus `Massal (tolak nama penerima)`; (3) Klik **Ubah** pada `PDH`, coba tambahkan `KHUSUS` (harus ditolak dengan penjelasan otomatis), lalu coba tambah/geser ukuran baku dan simpan; (4) Cek tampilan kedua halaman di layar sempit (360 px) untuk memastikan tombol geser ukuran mudah ditekan dan tidak ada geser horizontal; (5) Bila puas, awali Prompt 21 (`P4-03` — Produk dan kebutuhan kain per ukuran) dengan `/1allclear`.
 - Langkah berikutnya: Awali Prompt 21 (`P4-03` — Produk dan kebutuhan kain per ukuran) dengan `/1allclear`.
 
+### [2026-11-28 14:44] Prompt 21 | Task: P4-03 | Status: SELESAI
+- Dikerjakan: Memperluas `lib/validation/master.ts` (`parseFabricMeters`, `slugifyProductName`, `productSizeSpecInputSchema`, `createProductSchema`, `updateProductSchema`, `computeProductReadiness`) dan `lib/messages.ts` (`MESSAGES.master` untuk produk & matriks kain); membangun Server Actions `app/(app)/master/produk/actions.ts` (`createProductAction`, `updateProductAction` khusus peran `pemilik` dengan validasi ukuran terhadap kategori serta sinkronisasi `upsert`/`delete` `product_size_specs`); membangun `app/(app)/master/produk/fabric-spec-matrix-editor.tsx` (editor matriks kebutuhan kain per ukuran satuan meter tanpa angka bawaan karangan sesuai Q-06, pratinjau estimasi dengan `waste_percent` dari `studio_settings`, baris opsional `KHUSUS`, peringatan ukuran baku yang kosong, responsif 360 px) dan `app/(app)/master/produk/products-client.tsx` (katalog produk, panel **Daftar Produk Belum Siap** dengan tombol `Lengkapi Spesifikasi`, filter kategori/pencarian/kesiapan, formulir tambah & ubah inline); mengganti placeholder `app/(app)/master/produk/page.tsx` dengan Server Component penuh (`requirePageRole(["pemilik"])`, `<SkeletonCard>`, `<ErrorState>`); serta menambahkan uji unit `tests/unit/master-products.test.ts` dan uji E2E `tests/e2e/master-products.spec.ts`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 19 file, 61/61 tes lulus dalam 2,86 s). G2 LULUS (`npm run build`: 33 rute + `ƒ Proxy`, `0` kemunculan `service_role|SUPABASE_SECRET` di `.next/static`). E2E P4-03 (`tests/e2e/master-products.spec.ts`): **2/2 tes Playwright lulus** (tambah produk PDH lengkap S–XXXL + `KHUSUS`, validasi tolak `0`, produk tanpa spesifikasi lengkap muncul di panel belum siap, cek `preview_stock` D-10 memblokir ukuran kosong, tombol `Lengkapi Spesifikasi`, filter/pencarian, 0 `console.error`, serta 0 pelanggaran axe & 0 overflow di 1366 px dan 360 px). G5 PENUH LULUS (`check:contrast`: 20/20 lulus; `test:a11y`: 3/3 lulus; `check:color-share` 10 PNG: rata-rata steel 38,9%, violet 43,0%, orchid 18,1% — LULUS). Kebersihan DEV terverifikasi (`e2e_auth_leftovers = 0`, `contoh_products = 0`, `contoh_materials = 0`, `specs_count = 0`, `total_products = 0`). Delivery Gate `antislop` (mode during): PASS pada `/master/produk`, `ProductsClient`, dan `FabricSpecMatrixEditor`.
+- File utama: `lib/validation/master.ts`, `lib/messages.ts`, `app/(app)/master/produk/page.tsx`, `app/(app)/master/produk/actions.ts`, `app/(app)/master/produk/products-client.tsx`, `app/(app)/master/produk/fabric-spec-matrix-editor.tsx`, `tests/unit/master-products.test.ts`, `tests/e2e/master-products.spec.ts`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: (1) Input kebutuhan kain memakai `type="text" inputMode="decimal"` dan menerima tanda koma (`2,2`) maupun titik (`2.2`) hingga 3 angka di belakang koma (maksimal 999 m/potong) agar selaras dengan `numeric(10,3)` dan ramah keyboard Indonesia; (2) Produk tetap boleh disimpan saat sebagian atau semua ukuran baku masih kosong (mengikuti Q-06), dan langsung ditampilkan pada panel **Daftar Produk Belum Siap**; (3) Baris `KHUSUS` bersifat opsional dengan toggle eksplisit dan wajib diisi angka `> 0` bila diaktifkan.
+- Hasil ukur: 61/61 uji unit lulus (2,86 s); 2/2 E2E P4-03 lulus (33,6 s); 3/3 `test:a11y` lulus (29,8 s); 20/20 kontras lulus; proporsi warna 38,9% steel / 43,0% violet / 18,1% orchid (LULUS); 0 kemunculan `service_role|SUPABASE_SECRET` di `.next/static`; DEV bersih pasca-uji.
+- Cek manual untuk pemilik: (1) Buka `http://localhost:3000/masuk`, login sebagai pemilik, lalu buka menu **Master → Produk** (`/master/produk`); (2) Klik **Tambah Produk**, pilih kategori **PDH**, isi nama produk contoh (mis. `CONTOH PDH Lengan Panjang`), isi kebutuhan kain `S` sampai `XXXL`, centang **Sertakan spesifikasi ukuran KHUSUS** dan isi meternya, lalu simpan → pastikan produk tampil berstatus `Siap dipesan` dan `KHUSUS tersedia`; (3) Tambah produk kedua dengan hanya sebagian ukuran baku terisi (kosongkan ukuran lainnya) → pastikan tampil peringatan ukuran kosong di editor dan produk langsung muncul di **Daftar Produk Belum Siap** di bagian atas halaman; (4) Klik **Lengkapi Spesifikasi** dari daftar belum siap, lengkapi ukuran yang kosong lalu simpan → pastikan produk keluar dari daftar belum siap; (5) Uji tampilan `/master/produk` di lebar ponsel 360 px untuk memastikan matriks kain bertumpuk rapi tanpa geser horizontal, lalu hapus produk contoh bila tidak ingin disimpan di DEV.
+- Langkah berikutnya: Setelah pemilik memeriksa hasil `/master/produk` dan menyetujui via `/1allclear`, lanjut ke Prompt 22 (`P4-04` — Bahan, pengganti, dan konsumsi).
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3434,8 +3443,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 17 | 3 | P3-01, P3-02 | Klien Supabase, penjaga sesi, login | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` |
 | 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` (+ perbaikan UX `149edbf`) |
 | 19 | 3 | P3-05 | Profil dan uji izin UI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 3 selesai |
-| 20 | 4 | P4-01, P4-02 | Pengaturan studio dan kategori | MENUNGGU | 2026-11-26 | P4-01 & P4-02 selesai & dicentang; `/master/pengaturan` + `/master/kategori` lulus G1 (56/56), G2, E2E (3/3), dan G5 (20/20 kontras, 3/3 a11y, 38,9/43,0/18,1) |
-| 21 | 4 | P4-03 | Produk dan kebutuhan kain per ukuran | BELUM | | |
+| 20 | 4 | P4-01, P4-02 | Pengaturan studio dan kategori | DISETUJUI | 2026-11-28 | Disetujui via `/1allclear`; `/master/pengaturan` + `/master/kategori` |
+| 21 | 4 | P4-03 | Produk dan kebutuhan kain per ukuran | MENUNGGU | 2026-11-28 | P4-03 selesai & dicentang; `/master/produk` + editor matriks kain S–XXXL & `KHUSUS` + daftar belum siap lulus G1 (61/61), G2 (33 rute, 0 secret), E2E P4-03 (2/2), dan G5 (20/20 kontras, 3/3 a11y, 38,9/43,0/18,1) |
 | 22 | 4 | P4-04 | Bahan, pengganti, konsumsi | BELUM | | |
 | 23 | 4 | P4-05, P4-06 | Pelanggan dan kesiapan data | BELUM | | |
 | 24 | 5 | P5-01, P5-02 | Validasi dan formulir Pesanan Baru | BELUM | | |

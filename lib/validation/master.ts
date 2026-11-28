@@ -246,6 +246,171 @@ export const reorderCategorySchema = z.object({
   direction: z.enum(["up", "down"]),
 });
 
+export type FabricMetersParseResult =
+  | { kind: "empty" }
+  | { kind: "valid"; value: number }
+  | { kind: "invalid"; message: string };
+
+const DECIMAL_METER_PATTERN = /^\d+(?:[.,]\d+)?$/;
+
+function hasAtMostThreeDecimals(value: number): boolean {
+  return Math.abs(Math.round(value * 1000) - value * 1000) < 1e-6;
+}
+
+// Menerima format desimal koma (2,2) maupun titik (2.2) agar nyaman di keyboard Indonesia.
+export function parseFabricMeters(raw: string): FabricMetersParseResult {
+  const cleaned = raw.trim().replace(/\s*m$/i, "").trim();
+  if (!cleaned) {
+    return { kind: "empty" };
+  }
+  if (!DECIMAL_METER_PATTERN.test(cleaned)) {
+    return {
+      kind: "invalid",
+      message: "Masukkan angka meter yang valid (contoh 2,2 atau 2.2).",
+    };
+  }
+  const decimalPart = cleaned.split(/[.,]/)[1];
+  if (decimalPart && decimalPart.length > 3) {
+    return {
+      kind: "invalid",
+      message: "Kebutuhan kain maksimal 3 angka di belakang koma.",
+    };
+  }
+  const value = Number(cleaned.replace(",", "."));
+  if (!Number.isFinite(value) || value <= 0) {
+    return {
+      kind: "invalid",
+      message: "Kebutuhan kain harus lebih dari 0 meter.",
+    };
+  }
+  if (value > 999) {
+    return {
+      kind: "invalid",
+      message: "Kebutuhan kain maksimal 999 meter per potong.",
+    };
+  }
+  return { kind: "valid", value: Math.round(value * 1000) / 1000 };
+}
+
+export function slugifyProductName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+export const productSizeSpecInputSchema = z.object({
+  size: z
+    .string()
+    .transform(normalizeSizeLabel)
+    .refine((v) => v.length > 0, "Label ukuran tidak boleh kosong.")
+    .refine((v) => v.length <= 20, "Label ukuran maksimal 20 karakter."),
+  fabric_per_unit: z
+    .number({ error: "Kebutuhan kain wajib berupa angka." })
+    .refine((v) => Number.isFinite(v) && v > 0, "Kebutuhan kain harus lebih dari 0 meter.")
+    .refine((v) => v <= 999, "Kebutuhan kain maksimal 999 meter per potong.")
+    .refine(hasAtMostThreeDecimals, "Kebutuhan kain maksimal 3 angka di belakang koma."),
+  note: z
+    .string()
+    .trim()
+    .max(200, "Catatan ukuran maksimal 200 karakter.")
+    .optional()
+    .or(z.literal("")),
+});
+
+const productSizeSpecsArraySchema = z
+  .array(productSizeSpecInputSchema)
+  .max(25, "Maksimal 25 baris spesifikasi ukuran per produk.")
+  .superRefine((specs, ctx) => {
+    const seen = new Set<string>();
+    specs.forEach((spec, idx) => {
+      if (seen.has(spec.size)) {
+        ctx.addIssue({
+          code: "custom",
+          path: [idx, "size"],
+          message: `Spesifikasi ukuran "${spec.size}" tidak boleh duplikat.`,
+        });
+      }
+      seen.add(spec.size);
+    });
+  });
+
+export const createProductSchema = z.object({
+  category_id: z.uuid("Pilih kategori produk yang valid."),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama produk minimal 2 karakter.")
+    .max(120, "Nama produk maksimal 120 karakter."),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2, "Slug produk minimal 2 karakter.")
+    .max(80, "Slug produk maksimal 80 karakter.")
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.",
+    ),
+  technique_notes: z
+    .string()
+    .trim()
+    .max(500, "Catatan teknik maksimal 500 karakter.")
+    .optional()
+    .or(z.literal("")),
+  is_active: z.boolean(),
+  specs: productSizeSpecsArraySchema,
+});
+
+export const updateProductSchema = createProductSchema.omit({ slug: true }).extend({
+  id: z.uuid("ID produk tidak valid."),
+});
+
+export type ProductReadiness = {
+  totalStandardCount: number;
+  filledStandardCount: number;
+  missingStandardSizes: string[];
+  hasKhusus: boolean;
+  extraSpecSizes: string[];
+  isReady: boolean;
+};
+
+export function computeProductReadiness(
+  standardSizes: readonly string[],
+  specs: ReadonlyArray<{ size: string; fabric_per_unit: number }>,
+): ProductReadiness {
+  const normalizedStandard = standardSizes.map(normalizeSizeLabel);
+  const standardSet = new Set(normalizedStandard);
+  const validSpecSizes = new Set<string>();
+
+  for (const spec of specs) {
+    if (Number(spec.fabric_per_unit) > 0) {
+      validSpecSizes.add(normalizeSizeLabel(spec.size));
+    }
+  }
+
+  const missingStandardSizes = normalizedStandard.filter((size) => !validSpecSizes.has(size));
+  const filledStandardCount = normalizedStandard.length - missingStandardSizes.length;
+  const hasKhusus = validSpecSizes.has("KHUSUS");
+  const extraSpecSizes = Array.from(validSpecSizes).filter(
+    (size) => size !== "KHUSUS" && !standardSet.has(size),
+  );
+
+  return {
+    totalStandardCount: normalizedStandard.length,
+    filledStandardCount,
+    missingStandardSizes,
+    hasKhusus,
+    extraSpecSizes,
+    isReady: normalizedStandard.length > 0 && missingStandardSizes.length === 0,
+  };
+}
+
 export type StudioSettingsInput = z.infer<typeof studioSettingsSchema>;
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
+export type ProductSizeSpecInput = z.infer<typeof productSizeSpecInputSchema>;
+export type CreateProductInput = z.infer<typeof createProductSchema>;
+export type UpdateProductInput = z.infer<typeof updateProductSchema>;
