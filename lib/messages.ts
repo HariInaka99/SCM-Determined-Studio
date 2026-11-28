@@ -120,6 +120,16 @@ export const MESSAGES = {
     categorySlugDuplicate: "Slug kategori sudah digunakan. Pilih nama atau slug lain.",
     specialSizeExplanation:
       "Ukuran KHUSUS (ukur badan dengan catatan ukuran) tersedia otomatis pada formulir pesanan bila produk memiliki spesifikasi kain untuk KHUSUS di Master Produk. Tidak perlu dimasukkan ke daftar ukuran baku.",
+    productCreated: "Produk baru berhasil disimpan.",
+    productSaved: "Produk dan spesifikasi kebutuhan kain berhasil diperbarui.",
+    productSaveError: "Periksa kembali isian produk dan matriks kebutuhan kain.",
+    productSlugDuplicate: "Slug produk sudah digunakan. Pilih nama atau slug lain.",
+    productCategoryInvalid: "Kategori produk tidak ditemukan.",
+    productLoadError: "Gagal memuat daftar produk dan spesifikasi kain. Muat ulang halaman.",
+    productKhususHint:
+      "Aktifkan bila produk menerima ukuran badan sendiri (KHUSUS). Saat membuat pesanan, admin tetap wajib mengisi catatan ukuran badan.",
+    productNoFabricDefaultNote:
+      "Angka kebutuhan kain per potong berasal dari ukuran nyata studio (Q-06) dan tidak diisi otomatis. Ukuran baku yang masih kosong akan memblokir penerimaan pesanan sampai dilengkapi.",
   },
   errors: ERROR_MESSAGES,
 } as const;
