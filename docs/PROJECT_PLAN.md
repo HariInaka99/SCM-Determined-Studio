@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 4 (Master Data) |
-| Prompt aktif | 21 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P4-04 (Prompt 22: Bahan, pengganti, dan konsumsi) |
-| Terakhir diperbarui | 28 November 2026 (Prompt 21: P4-03 selesai) |
+| Prompt aktif | 22 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P4-05, P4-06 (Prompt 23: Pelanggan dan kesiapan data) |
+| Terakhir diperbarui | 11 Desember 2026 (Prompt 22: P4-04 selesai) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Cek manual `/master/produk` (produk PDH S–XXXL + `KHUSUS` dan daftar produk belum siap) sebelum Prompt 22 |
+| Langkah pemilik yang menunggu | Cek manual `/master/bahan` (tambah kain, aksesori, tinta, bahan pengganti, dan aturan konsumsi non-kain) sebelum Prompt 23 |
 
-Ringkasan: Prompt 20 (`P4-01` & `P4-02`) disetujui via `/1allclear`. `P4-03` (halaman `/master/produk`: daftar produk per kategori, catatan teknik, status aktif, editor matriks kebutuhan kain bersih per ukuran dalam satuan meter termasuk baris opsional `KHUSUS`, estimasi buangan kain dari `studio_settings`, panel **Daftar Produk Belum Siap** dengan tombol `Lengkapi Spesifikasi`, serta filter kategori, pencarian, dan kesiapan) selesai dan dicentang. G1 (19 file, 61/61 tes), G2 (33 rute + `ƒ Proxy`, 0 secret klien), E2E P4-03 (2/2 lulus termasuk cek `preview_stock` D-10 dan axe/overflow 1366 px & 360 px), dan G5 (20/20 kontras, 3/3 `test:a11y`, steel 38,9% / violet 43,0% / orchid 18,1%) lulus. Siap lanjut ke Prompt 22 (`P4-04`) setelah `/1allclear`.
+Ringkasan: Prompt 21 (`P4-03`) disetujui via `/1allclear`. `P4-04` (halaman `/master/bahan`: daftar bahan baku dengan jenis, satuan, batas minimum, pengaturan `track_per_order` dan `blocks_acceptance` beserta panduan bahasa usaha, filter jenis/pelacakan/pencarian, pasangan **Bahan Pengganti** dengan opsi dua arah, serta **Aturan Konsumsi Non-Kain per Produk** yang terhubung langsung ke perhitungan `preview_stock`) selesai dan dicentang. G1 (20 file, 67/67 tes), G2 (33 rute + `ƒ Proxy`, 0 secret klien), E2E P4-04 (2/2 lulus termasuk cek `preview_stock` untuk kancing dan axe/overflow 1366 px & 360 px), dan G5 (20/20 kontras, 3/3 `test:a11y`, steel 38,9% / violet 43,0% / orchid 18,1%) lulus. Siap lanjut ke Prompt 23 (`P4-05`, `P4-06`) setelah `/1allclear`.
 
 ---
 
@@ -2722,7 +2722,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Pemilik menambah produk PDH dengan spesifikasi S sampai XXXL dan KHUSUS.
     - Produk dengan ukuran tanpa spesifikasi tampil di daftar 'belum siap'.
 
-- [ ] **P4-04 Bahan, pengganti, dan konsumsi** (ukuran L; bergantung: P4-03)
+- [x] **P4-04 Bahan, pengganti, dan konsumsi** (ukuran L; bergantung: P4-03)
   - Kerjakan:
     - Halaman `/master/bahan`: nama, jenis, satuan, batas minimum, `track_per_order`, `blocks_acceptance`, aktif. Bahan pengganti (pasangan bahan) dan aturan konsumsi non-kain per produk (mis. kancing 7 per PDH).
     - Penjelasan singkat di UI tentang arti `track_per_order` dan `blocks_acceptance` dalam bahasa usaha.
@@ -3416,6 +3416,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Buka `http://localhost:3000/masuk`, login sebagai pemilik, lalu buka menu **Master → Produk** (`/master/produk`); (2) Klik **Tambah Produk**, pilih kategori **PDH**, isi nama produk contoh (mis. `CONTOH PDH Lengan Panjang`), isi kebutuhan kain `S` sampai `XXXL`, centang **Sertakan spesifikasi ukuran KHUSUS** dan isi meternya, lalu simpan → pastikan produk tampil berstatus `Siap dipesan` dan `KHUSUS tersedia`; (3) Tambah produk kedua dengan hanya sebagian ukuran baku terisi (kosongkan ukuran lainnya) → pastikan tampil peringatan ukuran kosong di editor dan produk langsung muncul di **Daftar Produk Belum Siap** di bagian atas halaman; (4) Klik **Lengkapi Spesifikasi** dari daftar belum siap, lengkapi ukuran yang kosong lalu simpan → pastikan produk keluar dari daftar belum siap; (5) Uji tampilan `/master/produk` di lebar ponsel 360 px untuk memastikan matriks kain bertumpuk rapi tanpa geser horizontal, lalu hapus produk contoh bila tidak ingin disimpan di DEV.
 - Langkah berikutnya: Setelah pemilik memeriksa hasil `/master/produk` dan menyetujui via `/1allclear`, lanjut ke Prompt 22 (`P4-04` — Bahan, pengganti, dan konsumsi).
 
+### [2026-12-11 19:30] Prompt 22 | Task: P4-04 | Status: SELESAI
+- Dikerjakan: Memperluas `lib/validation/master.ts` (`MATERIAL_KIND_VALUES`, `MATERIAL_KIND_META`, `parseDecimalQty`, `createMaterialSchema`, `updateMaterialSchema`, `createMaterialAlternativeSchema`, `deleteMaterialAlternativeSchema`, `upsertConsumptionRuleSchema`, `deleteConsumptionRuleSchema`) dan `lib/messages.ts` (pesan bahan, pengganti, konsumsi non-kain, serta penjelasan bahasa usaha untuk `Dilacak per pesanan` dan `Memblokir penerimaan pesanan`); membangun Server Actions `app/(app)/master/bahan/actions.ts` (`createMaterialAction`, `updateMaterialAction`, `addMaterialAlternativeAction`, `removeMaterialAlternativeAction`, `upsertConsumptionRuleAction`, `removeConsumptionRuleAction`, seluruhnya ber-`requireRole(["pemilik"])` via klien terautentikasi sesuai §10.2); membangun komponen `app/(app)/master/bahan/materials-client.tsx` (panduan bahasa usaha, filter pencarian/jenis/mode pelacakan, formulir tambah & ubah inline dengan default pintar sesuai §6.4) dan `app/(app)/master/bahan/material-relations-section.tsx` (manajemen **Bahan Pengganti** dengan opsi dua arah dan **Aturan Konsumsi Non-Kain per Produk**); mengganti placeholder `app/(app)/master/bahan/page.tsx` dengan Server Component penuh; serta menambahkan uji unit `tests/unit/master-materials.test.ts` dan uji E2E `tests/e2e/master-materials.spec.ts`.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 20 file, 67/67 tes lulus dalam 8,65 s). G2 LULUS (`npm run build`: 33 rute + `ƒ Proxy`, `0` kemunculan `service_role|SUPABASE_SECRET` di `.next/static`). E2E P4-04 (`tests/e2e/master-materials.spec.ts`): **2/2 tes Playwright lulus** dalam 47,2 s (tambah kain utama, kain pengganti, aksesori kancing, dan tinta dengan pengaturan berbeda; panduan bahasa usaha tampil; tambah pasangan bahan pengganti; tambah aturan konsumsi non-kain 7 kancing/PDH dan terverifikasi masuk hitungan `preview_stock` = 70 pcs untuk 10 potong; 0 `console.error`; 0 pelanggaran axe & 0 overflow di 1366 px dan 360 px). G5 PENUH LULUS (`check:contrast`: 20/20 lulus; `test:a11y`: 3/3 lulus dalam 55,1 s; `check:color-share`: rata-rata steel 38,9%, violet 43,0%, orchid 18,1% — LULUS). Delivery Gate `antislop` (mode during): PASS pada `/master/bahan`, `MaterialsClient`, dan `MaterialRelationsSection`.
+- File utama: `lib/validation/master.ts`, `lib/messages.ts`, `app/(app)/master/bahan/page.tsx`, `app/(app)/master/bahan/actions.ts`, `app/(app)/master/bahan/materials-client.tsx`, `app/(app)/master/bahan/material-relations-section.tsx`, `tests/unit/master-materials.test.ts`, `tests/e2e/master-materials.spec.ts`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: (1) Kombinasi `track_per_order = false` dan `blocks_acceptance = true` ditolak di validasi Zod dan dinonaktifkan di UI karena `private.compute_needs` hanya memeriksa bahan `track_per_order = true`, sehingga mencegah pemilik mengira tinta/benang non-lacak akan memblokir penerimaan; (2) Penambahan bahan pengganti menyediakan opsi centang **Berlaku dua arah** agar pasangan kain saling menggantikan dapat didaftarkan dalam satu langkah; (3) Aturan konsumsi non-kain menolak `kind = 'fabric'` di server agar kebutuhan kain tetap terpusat di matriks ukuran `/master/produk` (§6.5).
+- Hasil ukur: 67/67 uji unit lulus (8,65 s); 2/2 E2E P4-04 lulus (47,2 s); 3/3 `test:a11y` lulus (55,1 s); 20/20 kontras lulus; proporsi warna 38,9% steel / 43,0% violet / 18,1% orchid (LULUS); 0 secret di `.next/static`. Catatan luar lingkup: `next build` menampilkan peringatan rekomendasi pembaruan keamanan untuk `next@16.4.3` (tidak dinaikkan tanpa persetujuan pemilik sesuai §3.1).
+- Cek manual untuk pemilik: (1) Buka `http://localhost:3000/masuk`, login sebagai pemilik, lalu buka menu **Master → Bahan** (`/master/bahan`); (2) Baca panel panduan **Arti "Dilacak per pesanan"** dan **Arti "Memblokir penerimaan pesanan"** di bagian atas halaman; (3) Klik **Tambah Bahan**, lalu tambah 3 bahan contoh dengan pengaturan berbeda: 1 kain (`meter`, dilacak per pesanan + memblokir), 1 aksesori kancing (`pcs`, dilacak per pesanan + memblokir), dan 1 tinta (`kg`, tidak dilacak per pesanan & tidak memblokir); (4) Pada kartu **Bahan Pengganti**, pasangkan dua kain lalu pada kartu **Aturan Konsumsi Non-Kain per Produk**, hubungkan kancing ke salah satu produk (mis. `7 pcs / potong`); (5) Uji tampilan di lebar ponsel 360 px untuk memastikan formulir dan daftar kartu rapi tanpa geser horizontal.
+- Langkah berikutnya: Setelah pemilik memeriksa hasil `/master/bahan` dan menyetujui via `/1allclear`, lanjut ke Prompt 23 (`P4-05`, `P4-06` — Pelanggan dan kesiapan data, sekaligus penutup Fase 4).
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3444,8 +3453,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 18 | 3 | P3-03, P3-04 | Pemilik pertama dan manajemen pengguna | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear` (+ perbaikan UX `149edbf`) |
 | 19 | 3 | P3-05 | Profil dan uji izin UI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 3 selesai |
 | 20 | 4 | P4-01, P4-02 | Pengaturan studio dan kategori | DISETUJUI | 2026-11-28 | Disetujui via `/1allclear`; `/master/pengaturan` + `/master/kategori` |
-| 21 | 4 | P4-03 | Produk dan kebutuhan kain per ukuran | MENUNGGU | 2026-11-28 | P4-03 selesai & dicentang; `/master/produk` + editor matriks kain S–XXXL & `KHUSUS` + daftar belum siap lulus G1 (61/61), G2 (33 rute, 0 secret), E2E P4-03 (2/2), dan G5 (20/20 kontras, 3/3 a11y, 38,9/43,0/18,1) |
-| 22 | 4 | P4-04 | Bahan, pengganti, konsumsi | BELUM | | |
+| 21 | 4 | P4-03 | Produk dan kebutuhan kain per ukuran | DISETUJUI | 2026-12-11 | Disetujui via `/1allclear`; `/master/produk` + editor matriks kain S–XXXL & `KHUSUS` + daftar belum siap |
+| 22 | 4 | P4-04 | Bahan, pengganti, konsumsi | MENUNGGU | 2026-12-11 | P4-04 selesai & dicentang; `/master/bahan` (bahan, pengganti, konsumsi non-kain + panduan bahasa usaha) lulus G1 (67/67), G2 (33 rute, 0 secret), E2E P4-04 (2/2), dan G5 (20/20 kontras, 3/3 a11y, 38,9/43,0/18,1) |
 | 23 | 4 | P4-05, P4-06 | Pelanggan dan kesiapan data | BELUM | | |
 | 24 | 5 | P5-01, P5-02 | Validasi dan formulir Pesanan Baru | BELUM | | |
 | 25 | 5 | P5-03 | Daftar dan detail pesanan | BELUM | | |
