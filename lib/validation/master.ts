@@ -414,3 +414,245 @@ export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 export type ProductSizeSpecInput = z.infer<typeof productSizeSpecInputSchema>;
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
+
+export const MATERIAL_KIND_VALUES = [
+  "fabric",
+  "accessory",
+  "ink",
+  "dtf_film",
+  "transfer_paper",
+  "thread",
+  "other",
+] as const;
+
+export type MaterialKind = (typeof MATERIAL_KIND_VALUES)[number];
+
+export type MaterialKindMeta = {
+  value: MaterialKind;
+  label: string;
+  shortLabel: string;
+  suggestedUnit: string;
+  defaultTrackPerOrder: boolean;
+  defaultBlocksAcceptance: boolean;
+  usageHint: string;
+};
+
+export const MATERIAL_KIND_META: Record<MaterialKind, MaterialKindMeta> = {
+  fabric: {
+    value: "fabric",
+    label: "Kain",
+    shortLabel: "Kain",
+    suggestedUnit: "meter",
+    defaultTrackPerOrder: true,
+    defaultBlocksAcceptance: true,
+    usageHint: "Dicadangkan per pesanan berdasarkan matriks ukuran produk dan dipotong saat produksi.",
+  },
+  accessory: {
+    value: "accessory",
+    label: "Aksesori (kancing, emblem, resleting)",
+    shortLabel: "Aksesori",
+    suggestedUnit: "pcs",
+    defaultTrackPerOrder: true,
+    defaultBlocksAcceptance: true,
+    usageHint: "Dapat dihubungkan ke aturan konsumsi per produk (mis. 7 kancing per PDH).",
+  },
+  ink: {
+    value: "ink",
+    label: "Tinta Sablon / DTF",
+    shortLabel: "Tinta",
+    suggestedUnit: "kg",
+    defaultTrackPerOrder: false,
+    defaultBlocksAcceptance: false,
+    usageHint: "Umumnya cukup dipantau lewat batas minimum dan opname mingguan.",
+  },
+  dtf_film: {
+    value: "dtf_film",
+    label: "Film DTF",
+    shortLabel: "Film DTF",
+    suggestedUnit: "meter",
+    defaultTrackPerOrder: false,
+    defaultBlocksAcceptance: false,
+    usageHint: "Dipantau lewat batas minimum dan opname mingguan.",
+  },
+  transfer_paper: {
+    value: "transfer_paper",
+    label: "Kertas Transfer",
+    shortLabel: "Kertas Transfer",
+    suggestedUnit: "lembar",
+    defaultTrackPerOrder: false,
+    defaultBlocksAcceptance: false,
+    usageHint: "Dipantau lewat batas minimum dan opname mingguan.",
+  },
+  thread: {
+    value: "thread",
+    label: "Benang",
+    shortLabel: "Benang",
+    suggestedUnit: "roll",
+    defaultTrackPerOrder: false,
+    defaultBlocksAcceptance: false,
+    usageHint: "Dipantau lewat batas minimum dan opname mingguan.",
+  },
+  other: {
+    value: "other",
+    label: "Lainnya",
+    shortLabel: "Lainnya",
+    suggestedUnit: "pcs",
+    defaultTrackPerOrder: false,
+    defaultBlocksAcceptance: false,
+    usageHint: "Sesuaikan pelacakan per pesanan menurut kebutuhan bahan.",
+  },
+};
+
+export type DecimalQtyParseResult =
+  | { kind: "empty" }
+  | { kind: "valid"; value: number }
+  | { kind: "invalid"; message: string };
+
+export function parseDecimalQty(
+  raw: string,
+  options: {
+    allowZero?: boolean;
+    max?: number;
+    fieldLabel?: string;
+  } = {},
+): DecimalQtyParseResult {
+  const { allowZero = false, max = 999_999, fieldLabel = "Angka" } = options;
+  const cleaned = raw.trim();
+  if (!cleaned) {
+    return { kind: "empty" };
+  }
+  if (!DECIMAL_METER_PATTERN.test(cleaned)) {
+    return {
+      kind: "invalid",
+      message: `${fieldLabel} harus berupa angka valid (contoh 2,5 atau 10).`,
+    };
+  }
+  const decimalPart = cleaned.split(/[.,]/)[1];
+  if (decimalPart && decimalPart.length > 3) {
+    return {
+      kind: "invalid",
+      message: `${fieldLabel} maksimal 3 angka di belakang koma.`,
+    };
+  }
+  const value = Number(cleaned.replace(",", "."));
+  if (!Number.isFinite(value)) {
+    return {
+      kind: "invalid",
+      message: `${fieldLabel} harus berupa angka valid.`,
+    };
+  }
+  if (allowZero ? value < 0 : value <= 0) {
+    return {
+      kind: "invalid",
+      message: allowZero
+        ? `${fieldLabel} tidak boleh kurang dari 0.`
+        : `${fieldLabel} harus lebih dari 0.`,
+    };
+  }
+  if (value > max) {
+    return {
+      kind: "invalid",
+      message: `${fieldLabel} maksimal ${max}.`,
+    };
+  }
+  return { kind: "valid", value: Math.round(value * 1000) / 1000 };
+}
+
+const materialBaseSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama bahan minimal 2 karakter.")
+    .max(120, "Nama bahan maksimal 120 karakter."),
+  kind: z.enum(MATERIAL_KIND_VALUES, {
+    error: "Pilih jenis bahan yang valid.",
+  }),
+  unit: z
+    .string()
+    .trim()
+    .min(1, "Satuan bahan wajib diisi.")
+    .max(30, "Satuan bahan maksimal 30 karakter."),
+  min_stock: z
+    .number({ error: "Batas minimum stok wajib berupa angka." })
+    .refine((v) => Number.isFinite(v) && v >= 0, "Batas minimum stok tidak boleh kurang dari 0.")
+    .refine((v) => v <= 999_999, "Batas minimum stok maksimal 999.999.")
+    .refine(hasAtMostThreeDecimals, "Batas minimum stok maksimal 3 angka di belakang koma."),
+  track_per_order: z.boolean(),
+  blocks_acceptance: z.boolean(),
+  is_active: z.boolean(),
+  notes: z
+    .string()
+    .trim()
+    .max(500, "Catatan bahan maksimal 500 karakter.")
+    .optional()
+    .or(z.literal("")),
+});
+
+function validateMaterialTracking(
+  data: { track_per_order: boolean; blocks_acceptance: boolean },
+  ctx: z.RefinementCtx,
+) {
+  if (!data.track_per_order && data.blocks_acceptance) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["blocks_acceptance"],
+      message:
+        "Memblokir penerimaan pesanan hanya dapat diaktifkan jika bahan dilacak per pesanan.",
+    });
+  }
+}
+
+export const createMaterialSchema = materialBaseSchema.superRefine(validateMaterialTracking);
+
+export const updateMaterialSchema = materialBaseSchema
+  .extend({
+    id: z.uuid("ID bahan tidak valid."),
+  })
+  .superRefine(validateMaterialTracking);
+
+export const createMaterialAlternativeSchema = z
+  .object({
+    material_id: z.uuid("Pilih bahan utama yang valid."),
+    alternative_id: z.uuid("Pilih bahan pengganti yang valid."),
+    note: z
+      .string()
+      .trim()
+      .max(200, "Catatan pengganti maksimal 200 karakter.")
+      .optional()
+      .or(z.literal("")),
+    bidirectional: z.boolean().optional().default(false),
+  })
+  .superRefine((data, ctx) => {
+    if (data.material_id === data.alternative_id) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["alternative_id"],
+        message: "Bahan pengganti harus berbeda dari bahan utama.",
+      });
+    }
+  });
+
+export const deleteMaterialAlternativeSchema = z.object({
+  material_id: z.uuid("ID bahan utama tidak valid."),
+  alternative_id: z.uuid("ID bahan pengganti tidak valid."),
+});
+
+export const upsertConsumptionRuleSchema = z.object({
+  product_id: z.uuid("Pilih produk yang valid."),
+  material_id: z.uuid("Pilih bahan non-kain yang valid."),
+  qty_per_unit: z
+    .number({ error: "Jumlah per potong wajib berupa angka." })
+    .refine((v) => Number.isFinite(v) && v > 0, "Jumlah per potong harus lebih dari 0.")
+    .refine((v) => v <= 999_999, "Jumlah per potong maksimal 999.999.")
+    .refine(hasAtMostThreeDecimals, "Jumlah per potong maksimal 3 angka di belakang koma."),
+});
+
+export const deleteConsumptionRuleSchema = z.object({
+  product_id: z.uuid("ID produk tidak valid."),
+  material_id: z.uuid("ID bahan tidak valid."),
+});
+
+export type CreateMaterialInput = z.infer<typeof createMaterialSchema>;
+export type UpdateMaterialInput = z.infer<typeof updateMaterialSchema>;
+export type CreateMaterialAlternativeInput = z.infer<typeof createMaterialAlternativeSchema>;
+export type UpsertConsumptionRuleInput = z.infer<typeof upsertConsumptionRuleSchema>;

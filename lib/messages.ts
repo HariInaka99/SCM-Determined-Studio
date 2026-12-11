@@ -130,6 +130,24 @@ export const MESSAGES = {
       "Aktifkan bila produk menerima ukuran badan sendiri (KHUSUS). Saat membuat pesanan, admin tetap wajib mengisi catatan ukuran badan.",
     productNoFabricDefaultNote:
       "Angka kebutuhan kain per potong berasal dari ukuran nyata studio (Q-06) dan tidak diisi otomatis. Ukuran baku yang masih kosong akan memblokir penerimaan pesanan sampai dilengkapi.",
+    materialCreated: "Bahan baku baru berhasil disimpan.",
+    materialSaved: "Data bahan baku berhasil diperbarui.",
+    materialSaveError: "Periksa kembali isian bahan baku.",
+    materialNameDuplicate: "Nama bahan sudah terdaftar. Gunakan nama bahan yang berbeda.",
+    materialLoadError: "Gagal memuat daftar bahan baku, pengganti, dan aturan konsumsi. Muat ulang halaman.",
+    materialTrackPerOrderHelp:
+      "Saat pesanan diterima, kebutuhan bahan otomatis dicadangkan dari stok utama dan wajib dicatat pemakaiannya saat produksi mulai memotong (cocok untuk kain dan aksesori seperti kancing atau emblem). Jika dimatikan, stok cukup dipantau lewat batas minimum dan opname mingguan (cocok untuk tinta, film DTF, atau benang).",
+    materialBlocksAcceptanceHelp:
+      "Bila stok tersedia tidak cukup untuk pesanan baru, tombol Terima Pesanan terkunci agar admin tidak menerima pesanan tanpa bahan. Admin dapat memilih bahan pengganti, mengubah tenggat, atau meminta persetujuan override pemilik. Hanya aktif bila bahan dilacak per pesanan.",
+    alternativeCreated: "Pasangan bahan pengganti berhasil ditambahkan.",
+    alternativeRemoved: "Pasangan bahan pengganti berhasil dihapus.",
+    alternativeDuplicate: "Pasangan bahan pengganti tersebut sudah terdaftar.",
+    alternativeSaveError: "Periksa pilihan bahan utama dan bahan pengganti.",
+    consumptionSaved: "Aturan konsumsi bahan non-kain berhasil disimpan.",
+    consumptionRemoved: "Aturan konsumsi bahan non-kain berhasil dihapus.",
+    consumptionSaveError: "Periksa pilihan produk, bahan non-kain, dan jumlah per potong.",
+    consumptionFabricNotAllowed:
+      "Kebutuhan kain diatur per ukuran di halaman Master Produk, bukan di aturan konsumsi non-kain.",
   },
   errors: ERROR_MESSAGES,
 } as const;
