@@ -148,6 +148,25 @@ export const MESSAGES = {
     consumptionSaveError: "Periksa pilihan produk, bahan non-kain, dan jumlah per potong.",
     consumptionFabricNotAllowed:
       "Kebutuhan kain diatur per ukuran di halaman Master Produk, bukan di aturan konsumsi non-kain.",
+    customerCreated: "Pelanggan baru berhasil disimpan.",
+    customerSaved: "Data pelanggan berhasil diperbarui.",
+    customerSaveError: "Periksa kembali isian data pelanggan.",
+    customerActivated: "Pelanggan diaktifkan kembali dan dapat dipilih pada pesanan baru.",
+    customerDeactivated: "Pelanggan dinonaktifkan. Riwayat pesanan lamanya tetap tersimpan.",
+    customerLoadError: "Gagal memuat daftar pelanggan. Muat ulang halaman.",
+    customerContactAccessNote:
+      "Nomor telepon, alamat, dan catatan pelanggan hanya terlihat oleh admin dan pemilik. Akun produksi tidak membuka halaman ini dan tidak menerima kontak pada antrean maupun layar pengemasan.",
+    customerSearchHint:
+      "Pencarian nama memakai indeks trigram basis data, jadi potongan nama di tengah kata tetap ditemukan. Tanda baca pada kata kunci diabaikan.",
+    customerGroupHint:
+      "Kelompok dipakai untuk menyaring daftar pelanggan dan memudahkan pencarian saat membuat pesanan.",
+    readinessPageNote:
+      "Daftar ini memuat data master yang membuat pesanan tidak dapat diterima atau membuat invoice tidak lengkap. Perbaiki dari tautan tiap baris, lalu buka kembali halaman ini.",
+    readinessReady: "Semua data master siap dipakai.",
+    readinessReadyDescription:
+      "Tidak ada produk, bahan, rekening, atau pengaturan yang menghambat penerimaan pesanan baru.",
+    readinessCountLabel: "Kesiapan data master",
+    readinessDashboardCaption: "Perlu dilengkapi sebelum pesanan nyata diterima.",
   },
   errors: ERROR_MESSAGES,
 } as const;

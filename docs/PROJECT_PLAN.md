@@ -91,13 +91,13 @@ Pemilik menyetujui hasil sebuah prompt dengan mengawali prompt berikutnya `/1all
 | Item | Nilai |
 |---|---|
 | Fase aktif | Fase 4 (Master Data) |
-| Prompt aktif | 22 / 53 (selesai, menunggu `/1allclear`) |
-| Task berikutnya | P4-05, P4-06 (Prompt 23: Pelanggan dan kesiapan data) |
-| Terakhir diperbarui | 11 Desember 2026 (Prompt 22: P4-04 selesai) |
+| Prompt aktif | 23 / 53 (selesai, menunggu `/1allclear`) |
+| Task berikutnya | P5-01, P5-02 (Prompt 24: Validasi dan formulir Pesanan Baru) |
+| Terakhir diperbarui | 15 Desember 2026 (Prompt 23: P4-05 dan P4-06 selesai) |
 | Blocker | Tidak ada |
-| Langkah pemilik yang menunggu | Cek manual `/master/bahan` (tambah kain, aksesori, tinta, bahan pengganti, dan aturan konsumsi non-kain) sebelum Prompt 23 |
+| Langkah pemilik yang menunggu | Cek manual `/master/pelanggan` dan `/master/kesiapan` sebelum Prompt 24 |
 
-Ringkasan: Prompt 21 (`P4-03`) disetujui via `/1allclear`. `P4-04` (halaman `/master/bahan`: daftar bahan baku dengan jenis, satuan, batas minimum, pengaturan `track_per_order` dan `blocks_acceptance` beserta panduan bahasa usaha, filter jenis/pelacakan/pencarian, pasangan **Bahan Pengganti** dengan opsi dua arah, serta **Aturan Konsumsi Non-Kain per Produk** yang terhubung langsung ke perhitungan `preview_stock`) selesai dan dicentang. G1 (20 file, 67/67 tes), G2 (33 rute + `ƒ Proxy`, 0 secret klien), E2E P4-04 (2/2 lulus termasuk cek `preview_stock` untuk kancing dan axe/overflow 1366 px & 360 px), dan G5 (20/20 kontras, 3/3 `test:a11y`, steel 38,9% / violet 43,0% / orchid 18,1%) lulus. Siap lanjut ke Prompt 23 (`P4-05`, `P4-06`) setelah `/1allclear`.
+Ringkasan: Prompt 22 (`P4-04`) disetujui via `/1allclear`. `P4-05` (halaman `/master/pelanggan`: tambah, ubah, nonaktifkan, pencarian nama lewat indeks trigram, kelompok pelanggan, status aktif, plus pencarian dan **tambah cepat** yang dipakai ulang formulir pesanan) dan `P4-06` (halaman `/master/kesiapan` khusus pemilik: produk atau ukuran tanpa spesifikasi kain, kain tanpa batas minimum, rekening kosong, pengaturan default belum dikonfirmasi, masing-masing bertaut ke layar perbaikan, plus kartu jumlah masalah di dasbor pemilik) selesai dan dicentang. G1 (21 file, 77/77 tes), G2 (33 rute + `ƒ Proxy`, 0 secret klien), E2E P4-05 (4/4 lulus termasuk pencarian trigram, nonaktifkan pelanggan, dan axe/overflow 1366 px & 360 px), serta G5 (20/20 kontras, 3/3 `test:a11y`, steel 39,0% / violet 43,0% / orchid 18,0%) lulus. Siap lanjut ke Prompt 24 (`P5-01`, `P5-02`) setelah `/1allclear`.
 
 ---
 
@@ -2730,7 +2730,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Pemilik menambah kain, aksesori, dan tinta dengan pengaturan berbeda.
     - Bahan pengganti tampil pada panel kekurangan stok (uji di P6-01).
 
-- [ ] **P4-05 Pelanggan** (ukuran M; bergantung: P4-01)
+- [x] **P4-05 Pelanggan** (ukuran M; bergantung: P4-01)
   - Kerjakan:
     - Halaman `/master/pelanggan` (admin dan pemilik): tambah, ubah, nonaktif, pencarian cepat (trigram), kelompok (komunitas, kampus, instansi, brand, perorangan, lainnya). Kontak hanya terlihat admin dan pemilik.
     - Pilihan pelanggan pada formulir pesanan memakai pencarian dan 'tambah cepat'.
@@ -2738,7 +2738,7 @@ Ukuran: S, M, L (§0.5). "Bergantung" menyebut task yang harus selesai lebih dul
     - Admin menambah dan mencari pelanggan.
     - Produksi tidak melihat kontak di layar mana pun (uji di P10-02).
 
-- [ ] **P4-06 Kesiapan data** (ukuran S; bergantung: P4-04)
+- [x] **P4-06 Kesiapan data** (ukuran S; bergantung: P4-04)
   - Kerjakan:
     - Halaman `/master/kesiapan` (pemilik): daftar yang membuat pesanan tidak dapat diterima, yaitu produk atau ukuran tanpa spesifikasi kain, kain tanpa batas minimum, rekening kosong, pengaturan default belum dikonfirmasi.
     - Tampilkan jumlah masalah di dasbor pemilik.
@@ -3425,6 +3425,15 @@ Jenis: **E** = exception (pesan dimulai kode), **R** = hasil `ok:false` (`code` 
 - Cek manual untuk pemilik: (1) Buka `http://localhost:3000/masuk`, login sebagai pemilik, lalu buka menu **Master → Bahan** (`/master/bahan`); (2) Baca panel panduan **Arti "Dilacak per pesanan"** dan **Arti "Memblokir penerimaan pesanan"** di bagian atas halaman; (3) Klik **Tambah Bahan**, lalu tambah 3 bahan contoh dengan pengaturan berbeda: 1 kain (`meter`, dilacak per pesanan + memblokir), 1 aksesori kancing (`pcs`, dilacak per pesanan + memblokir), dan 1 tinta (`kg`, tidak dilacak per pesanan & tidak memblokir); (4) Pada kartu **Bahan Pengganti**, pasangkan dua kain lalu pada kartu **Aturan Konsumsi Non-Kain per Produk**, hubungkan kancing ke salah satu produk (mis. `7 pcs / potong`); (5) Uji tampilan di lebar ponsel 360 px untuk memastikan formulir dan daftar kartu rapi tanpa geser horizontal.
 - Langkah berikutnya: Setelah pemilik memeriksa hasil `/master/bahan` dan menyetujui via `/1allclear`, lanjut ke Prompt 23 (`P4-05`, `P4-06` — Pelanggan dan kesiapan data, sekaligus penutup Fase 4).
 
+### [2026-12-15 15:40] Prompt 23 | Task: P4-05, P4-06 | Status: SELESAI
+- Dikerjakan: Memperluas `lib/validation/master.ts` (skema kelompok pelanggan, `createCustomerSchema`, `updateCustomerSchema`, `CUSTOMER_SEARCH_MAX_LENGTH`, `normalizeCustomerSearch`, `buildCustomerSearchPattern`) dan `lib/messages.ts` (pesan pelanggan dan kesiapan); membangun `lib/domain/readiness.ts` + `lib/master/readiness.ts` (`buildReadinessIssues`, `summarizeReadiness`, `groupIssuesByCategory`, `READINESS_CATEGORY_META`, `loadReadinessInput`, `loadReadinessIssues`); membangun `app/(app)/master/pelanggan/` (`page.tsx`, `actions.ts`, `customers-client.tsx`) untuk tambah, ubah, nonaktifkan/aktifkan pelanggan, pencarian nama dengan jeda ketik, filter kelompok dan status, serta aksi `searchCustomersAction` dan `quickCreateCustomerAction` yang disiapkan untuk formulir pesanan; membangun `app/(app)/master/kesiapan/page.tsx` khusus pemilik (kelompok masalah produk/ukuran tanpa spesifikasi kain, kain tanpa batas minimum, rekening kosong, pengaturan default belum dikonfirmasi, tiap butir bertaut ke layar perbaikan); menambahkan kartu **Kesiapan data master** di `/dasbor`; menjadikan `components/domain/master-nav.tsx` sadar peran (`ownerOnly`, `showOwnerOnly`) sehingga tautan Pengguna dan Kesiapan hanya tampil bagi pemilik; menambahkan uji unit `tests/unit/master-customers-readiness.test.ts` (10 tes) dan uji E2E `tests/e2e/master-customers.spec.ts` (4 tes), serta mengekspor `runRemoteSql` dari `tests/e2e/helpers/auth-fixtures.ts` untuk pembersihan data uji.
+- Gate: G1 LULUS (`npm run lint`: 0 error/warning; `npm run typecheck`: 0 error; `npm run test`: 21 file, 77/77 tes lulus dalam 8,24 s). G2 LULUS (`npm run build`: 33 rute + `ƒ Proxy`, 0 kemunculan `service_role|SUPABASE_SECRET` di `.next/static`). G4 LULUS (`npx playwright test tests/e2e/master-customers.spec.ts`: 4/4 tes lulus, exit 0). G5 LULUS (`check:contrast`: 20/20 lulus; `test:a11y`: 3/3 lulus; `check:color-share` 10 PNG: rata-rata steel 39,0%, violet 43,0%, orchid 18,0% — LULUS).
+- File utama: `lib/validation/master.ts`, `lib/messages.ts`, `lib/domain/readiness.ts`, `lib/master/readiness.ts`, `app/(app)/master/pelanggan/page.tsx`, `app/(app)/master/pelanggan/actions.ts`, `app/(app)/master/pelanggan/customers-client.tsx`, `app/(app)/master/kesiapan/page.tsx`, `app/(app)/dasbor/page.tsx`, `components/domain/master-nav.tsx`, `tests/unit/master-customers-readiness.test.ts`, `tests/e2e/master-customers.spec.ts`, `tests/e2e/helpers/auth-fixtures.ts`, `docs/PROJECT_PLAN.md`.
+- Keputusan atau asumsi baru: (1) `customers` tidak memiliki grant `DELETE` untuk peran API mana pun (nonaktif berarti `is_active = false`), sehingga pembersihan data uji E2E memakai SQL admin pada basis data DEV lewat `runRemoteSql`, bukan klien service role; (2) pencarian pelanggan dijalankan di server dengan `.ilike("name", pola)` yang memanfaatkan indeks GIN trigram pada `customers.name`; pola dinormalkan dan karakter khusus PostgREST (`,` `.` `:` `(` `)` `"` `'` `*` `\`) dibuang, sedangkan `%` dan `_` di-escape agar tidak menjadi wildcard liar; (3) kelompok pelanggan memakai enam nilai tetap (`community`, `campus`, `agency`, `brand`, `individual`, `other`) sesuai §15 tanpa kolom baru; (4) `MasterNav` menyembunyikan dirinya bila hanya satu tautan yang terlihat agar kepala halaman tidak menyisakan bilah kosong; (5) `searchCustomersAction` dan `quickCreateCustomerAction` sudah tersedia dan diuji di lapisan aksi, tetapi pemasangannya di formulir pesanan ditunda ke `P5-02` karena formulir belum dibangun pada Fase 4.
+- Hasil ukur: 77/77 uji unit lulus (8,24 s); 4/4 E2E P4-05/P4-06 lulus (exit 0); 3/3 `test:a11y` lulus; 20/20 kontras lulus; proporsi warna 39,0% steel / 43,0% violet / 18,0% orchid (LULUS); 0 kemunculan `service_role|SUPABASE_SECRET` di `.next/static`; DEV bersih pasca-uji (`CONTOH E2E Pelanggan% = 0`, pengguna `e2e.%@contoh.test = 0`).
+- Cek manual untuk pemilik: (1) Buka `http://localhost:3000/masuk`, login sebagai admin, lalu buka **Master → Pelanggan** (`/master/pelanggan`): tambah satu pelanggan kelompok **Kampus** lengkap dengan telepon, lalu tambah satu pelanggan **Brand** tanpa kontak; (2) Ketik sebagian nama pelanggan pertama di kolom **Cari pelanggan** dan pastikan hanya pelanggan itu yang tersisa, lalu coba filter **Kelompok** dan **Status**; (3) Klik **Nonaktifkan** pada satu baris, setujui dialog, lalu saring status **Nonaktif** dan klik **Aktifkan** untuk mengembalikannya; (4) Login sebagai pemilik, buka `/dasbor` dan pastikan kartu **Kesiapan data master** menampilkan jumlah masalah, lalu klik **Buka Kesiapan Data** dan coba setiap tautan perbaikan; (5) Login sebagai produksi dan pastikan menu Pelanggan, Pengguna, serta Kesiapan tidak muncul dan `/master/pelanggan` dialihkan kembali ke `/produksi`.
+- Langkah berikutnya: Setelah pemilik memeriksa hasil `/master/pelanggan` dan `/master/kesiapan` serta menyetujui via `/1allclear`, lanjut ke Prompt 24 (`P5-01`, `P5-02` — validasi dan formulir Pesanan Baru, pembuka Fase 5).
+
 ---
 
 ## LAMPIRAN E. LEDGER PROMPT
@@ -3454,8 +3463,8 @@ Status: `BELUM`, `MENUNGGU` (agent selesai, menunggu pemilik), `DISETUJUI` (pemi
 | 19 | 3 | P3-05 | Profil dan uji izin UI | DISETUJUI | 2026-11-26 | Disetujui via `/1allclear`; Fase 3 selesai |
 | 20 | 4 | P4-01, P4-02 | Pengaturan studio dan kategori | DISETUJUI | 2026-11-28 | Disetujui via `/1allclear`; `/master/pengaturan` + `/master/kategori` |
 | 21 | 4 | P4-03 | Produk dan kebutuhan kain per ukuran | DISETUJUI | 2026-12-11 | Disetujui via `/1allclear`; `/master/produk` + editor matriks kain S–XXXL & `KHUSUS` + daftar belum siap |
-| 22 | 4 | P4-04 | Bahan, pengganti, konsumsi | MENUNGGU | 2026-12-11 | P4-04 selesai & dicentang; `/master/bahan` (bahan, pengganti, konsumsi non-kain + panduan bahasa usaha) lulus G1 (67/67), G2 (33 rute, 0 secret), E2E P4-04 (2/2), dan G5 (20/20 kontras, 3/3 a11y, 38,9/43,0/18,1) |
-| 23 | 4 | P4-05, P4-06 | Pelanggan dan kesiapan data | BELUM | | |
+| 22 | 4 | P4-04 | Bahan, pengganti, konsumsi | DISETUJUI | 2026-12-11 | Disetujui via `/1allclear`; P4-04 selesai & dicentang; `/master/bahan` (bahan, pengganti, konsumsi non-kain + panduan bahasa usaha) lulus G1 (67/67), G2 (33 rute, 0 secret), E2E P4-04 (2/2), dan G5 (20/20 kontras, 3/3 a11y, 38,9/43,0/18,1) |
+| 23 | 4 | P4-05, P4-06 | Pelanggan dan kesiapan data | MENUNGGU | 2026-12-15 | P4-05 & P4-06 selesai & dicentang; `/master/pelanggan` + `/master/kesiapan` + kartu dasbor lulus G1 (77/77), G2 (33 rute, 0 secret), E2E P4-05 (4/4), dan G5 (20/20 kontras, 3/3 a11y, 39,0/43,0/18,0); Fase 4 selesai |
 | 24 | 5 | P5-01, P5-02 | Validasi dan formulir Pesanan Baru | BELUM | | |
 | 25 | 5 | P5-03 | Daftar dan detail pesanan | BELUM | | |
 | 26 | 5 | P5-04 | Revisi bernomor versi | BELUM | | |

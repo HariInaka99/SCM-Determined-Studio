@@ -656,3 +656,128 @@ export type CreateMaterialInput = z.infer<typeof createMaterialSchema>;
 export type UpdateMaterialInput = z.infer<typeof updateMaterialSchema>;
 export type CreateMaterialAlternativeInput = z.infer<typeof createMaterialAlternativeSchema>;
 export type UpsertConsumptionRuleInput = z.infer<typeof upsertConsumptionRuleSchema>;
+
+export const CUSTOMER_GROUP_VALUES = [
+  "community",
+  "campus",
+  "institution",
+  "brand",
+  "individual",
+  "other",
+] as const;
+
+export type CustomerGroup = (typeof CUSTOMER_GROUP_VALUES)[number];
+
+export type CustomerGroupMeta = {
+  value: CustomerGroup;
+  label: string;
+  hint: string;
+};
+
+export const CUSTOMER_GROUP_META: Record<CustomerGroup, CustomerGroupMeta> = {
+  community: {
+    value: "community",
+    label: "Komunitas",
+    hint: "Himpunan, komunitas hobi, atau kelompok warga.",
+  },
+  campus: {
+    value: "campus",
+    label: "Kampus",
+    hint: "BEM, HMJ, atau unit kegiatan mahasiswa.",
+  },
+  institution: {
+    value: "institution",
+    label: "Instansi",
+    hint: "Kantor, sekolah, atau lembaga.",
+  },
+  brand: {
+    value: "brand",
+    label: "Brand",
+    hint: "Usaha atau merek yang memesan berulang.",
+  },
+  individual: {
+    value: "individual",
+    label: "Perorangan",
+    hint: "Pesanan pribadi tanpa nama lembaga.",
+  },
+  other: {
+    value: "other",
+    label: "Lainnya",
+    hint: "Kelompok yang belum masuk kategori lain.",
+  },
+};
+
+export function isCustomerGroup(value: string): value is CustomerGroup {
+  return (CUSTOMER_GROUP_VALUES as readonly string[]).includes(value);
+}
+
+const customerPhoneSchema = z
+  .string()
+  .trim()
+  .max(30, "Nomor telepon maksimal 30 karakter.")
+  .refine(
+    (value) => value === "" || /^[0-9+()\-\s]+$/.test(value),
+    "Nomor telepon hanya boleh berisi angka, spasi, tanda hubung, tanda kurung, atau tanda plus.",
+  )
+  .refine(
+    (value) => value === "" || value.replace(/\D/g, "").length >= 6,
+    "Nomor telepon minimal 6 angka.",
+  );
+
+const customerBaseSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama pelanggan minimal 2 karakter.")
+    .max(120, "Nama pelanggan maksimal 120 karakter."),
+  group_type: z.enum(CUSTOMER_GROUP_VALUES, {
+    error: "Pilih kelompok pelanggan yang valid.",
+  }),
+  phone: customerPhoneSchema.optional().or(z.literal("")),
+  address: z
+    .string()
+    .trim()
+    .max(300, "Alamat pelanggan maksimal 300 karakter.")
+    .optional()
+    .or(z.literal("")),
+  notes: z
+    .string()
+    .trim()
+    .max(500, "Catatan pelanggan maksimal 500 karakter.")
+    .optional()
+    .or(z.literal("")),
+  is_active: z.boolean(),
+});
+
+export const createCustomerSchema = customerBaseSchema;
+
+export const updateCustomerSchema = customerBaseSchema.extend({
+  id: z.uuid("ID pelanggan tidak valid."),
+});
+
+export const CUSTOMER_SEARCH_MAX_LENGTH = 60;
+
+export function normalizeCustomerSearch(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ").slice(0, CUSTOMER_SEARCH_MAX_LENGTH);
+}
+
+// PostgREST memakai koma, titik, titik dua, kurung, dan tanda kutip sebagai sintaks filter,
+// jadi karakter itu dibuang dari kata kunci agar pencarian tidak menghasilkan galat 400.
+const CUSTOMER_SEARCH_RESERVED_CHARS = /[,.:()"'*\\]/g;
+
+// Karakter % dan _ adalah wildcard LIKE, jadi diloloskan agar pencarian literal tetap akurat.
+export function buildCustomerSearchPattern(raw: string): string | null {
+  const cleaned = normalizeCustomerSearch(raw)
+    .replace(CUSTOMER_SEARCH_RESERVED_CHARS, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!cleaned) return null;
+
+  const escaped = cleaned.replace(/%/g, "\\%").replace(/_/g, "\\_");
+  return `%${escaped}%`;
+}
+
+export type CreateCustomerInput = z.infer<typeof createCustomerSchema>;
+export type UpdateCustomerInput = z.infer<typeof updateCustomerSchema>;
+

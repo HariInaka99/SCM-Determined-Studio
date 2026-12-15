@@ -53,7 +53,7 @@ function createTestAdminClient() {
   });
 }
 
-function runRemoteSql(sql: string, label: string): void {
+export function runRemoteSql(sql: string, label: string): void {
   const tmpFile = path.join(os.tmpdir(), `e2e-auth-${label}-${Date.now()}.sql`);
   fs.writeFileSync(tmpFile, sql, "utf8");
   try {

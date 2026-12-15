@@ -14,21 +14,27 @@ import {
 import { cn } from "@/lib/cn";
 
 const MASTER_LINKS = [
-  { href: "/master/kategori", label: "Kategori", icon: FolderKanban },
-  { href: "/master/produk", label: "Produk", icon: Shirt },
-  { href: "/master/bahan", label: "Bahan", icon: Boxes },
-  { href: "/master/pelanggan", label: "Pelanggan", icon: UserSquare2 },
-  { href: "/master/pengguna", label: "Pengguna", icon: Users },
-  { href: "/master/pengaturan", label: "Pengaturan", icon: SlidersHorizontal },
-  { href: "/master/kesiapan", label: "Kesiapan Data", icon: CheckCircle2 },
+  { href: "/master/kategori", label: "Kategori", icon: FolderKanban, ownerOnly: true },
+  { href: "/master/produk", label: "Produk", icon: Shirt, ownerOnly: true },
+  { href: "/master/bahan", label: "Bahan", icon: Boxes, ownerOnly: true },
+  { href: "/master/pelanggan", label: "Pelanggan", icon: UserSquare2, ownerOnly: false },
+  { href: "/master/pengguna", label: "Pengguna", icon: Users, ownerOnly: true },
+  { href: "/master/pengaturan", label: "Pengaturan", icon: SlidersHorizontal, ownerOnly: true },
+  { href: "/master/kesiapan", label: "Kesiapan Data", icon: CheckCircle2, ownerOnly: true },
 ] as const;
 
-export function MasterNav() {
+export function MasterNav({ showOwnerOnly = true }: { showOwnerOnly?: boolean }) {
   const pathname = usePathname();
+  const visibleLinks = MASTER_LINKS.filter((item) => showOwnerOnly || !item.ownerOnly);
+
+  // Admin hanya membuka Pelanggan, jadi subnavigasi satu tautan tidak perlu ditampilkan.
+  if (visibleLinks.length <= 1) {
+    return null;
+  }
 
   return (
     <nav aria-label="Navigasi Master Data" className="flex items-center gap-2 overflow-x-auto pb-1">
-      {MASTER_LINKS.map((item) => {
+      {visibleLinks.map((item) => {
         const Icon = item.icon;
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
