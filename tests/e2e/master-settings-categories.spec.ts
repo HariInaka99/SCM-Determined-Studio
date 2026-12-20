@@ -121,9 +121,10 @@ test.describe("P4-01 & P4-02: pengaturan studio, kategori & ukuran, dan a11y mob
 
     await page.goto("/master/pengaturan", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: "Pengaturan Studio" })).toBeVisible();
-    await expect(page.getByTestId("settings-default-badge")).toContainText(
-      "default, belum dikonfirmasi pemilik",
-    );
+    // Status konfirmasi bersifat permanen (berasal dari riwayat audit), jadi DEV bisa saja sudah terkonfirmasi.
+    await expect(
+      page.getByTestId("settings-default-badge").or(page.getByTestId("settings-confirmed-badge")),
+    ).toBeVisible();
 
     // 1. Uji penolakan nilai di luar batas pada formulir
     await page.getByLabel(/Persen uang muka/).fill("120");
