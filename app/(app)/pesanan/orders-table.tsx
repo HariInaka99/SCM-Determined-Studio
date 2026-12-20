@@ -3,98 +3,124 @@
 import Link from "next/link";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/domain/status-badge";
-import type { SampleOrder } from "@/lib/domain/sample-data";
-import { rupiah } from "@/lib/format";
+import { angka, rupiah, tanggalWib } from "@/lib/format";
+import { MESSAGES } from "@/lib/messages";
+import type { OrderStatus } from "@/lib/domain/status";
 
-export function OrdersTable({ rows }: { rows: SampleOrder[] }) {
-  const columns: DataTableColumn<SampleOrder>[] = [
+const COPY = MESSAGES.ordersList;
+
+export type OrderListRow = {
+  id: string;
+  order_number: string;
+  customer_name: string;
+  deadline: string;
+  agreed_total: number;
+  total_quantity: number;
+  status: OrderStatus;
+  material_hold: boolean;
+  material_hold_eta: string | null;
+  on_hold: boolean;
+  hold_reason: string | null;
+};
+
+export function OrdersTable({
+  rows,
+  filtered,
+}: {
+  rows: OrderListRow[];
+  filtered: boolean;
+}) {
+  const columns: DataTableColumn<OrderListRow>[] = [
     {
       id: "orderNumber",
-      header: "Nomor Pesanan",
+      header: COPY.colNumber,
       priority: "primary",
       sortable: true,
-      sortValue: (row) => row.orderNumber,
+      sortValue: (row) => row.order_number,
       cell: (row) => (
         <Link
           href={`/pesanan/${row.id}`}
           className="font-semibold tabular-nums text-violet-700 underline underline-offset-2 hover:text-violet-800"
         >
-          {row.orderNumber}
+          {row.order_number}
         </Link>
       ),
     },
     {
       id: "customer",
-      header: "Pelanggan",
+      header: COPY.colCustomer,
       priority: "secondary",
       sortable: true,
-      sortValue: (row) => row.customer,
-      cell: (row) => (
-        <div>
-          <p className="font-medium text-ink">{row.customer}</p>
-          <p className="text-xs text-muted">{row.category}</p>
-        </div>
-      ),
+      sortValue: (row) => row.customer_name,
+      cell: (row) => <span className="font-medium text-ink">{row.customer_name}</span>,
     },
     {
       id: "qty",
-      header: "Jumlah",
+      header: COPY.colQty,
       priority: "secondary",
       align: "right",
       sortable: true,
-      sortValue: (row) => row.totalQty,
+      sortValue: (row) => row.total_quantity,
       cellClassName: "tabular-nums",
-      cell: (row) => `${row.totalQty} potong`,
+      cell: (row) => `${angka(row.total_quantity)} ${COPY.qtyUnit}`,
     },
     {
       id: "total",
-      header: "Nilai",
+      header: COPY.colValue,
       priority: "tertiary",
       align: "right",
       sortable: true,
-      sortValue: (row) => row.agreedTotal,
+      sortValue: (row) => row.agreed_total,
       cellClassName: "tabular-nums",
-      cell: (row) => rupiah(row.agreedTotal),
+      cell: (row) => rupiah(row.agreed_total),
     },
     {
       id: "status",
-      header: "Status",
+      header: COPY.colStatus,
       priority: "secondary",
       cell: (row) => (
         <div className="flex flex-wrap gap-1.5">
           <StatusBadge status={row.status} />
-          {row.materialHold ? (
-            <StatusBadge kind="material_hold" eta={row.materialHold.eta} />
+          {row.material_hold ? (
+            <StatusBadge kind="material_hold" eta={row.material_hold_eta} />
+          ) : null}
+          {row.on_hold ? (
+            <StatusBadge kind="on_hold" reason={row.hold_reason} />
           ) : null}
         </div>
       ),
     },
     {
       id: "deadline",
-      header: "Tenggat",
+      header: COPY.colDeadline,
       priority: "secondary",
       sortable: true,
       sortValue: (row) => row.deadline,
       cellClassName: "tabular-nums",
-      cell: (row) => row.deadline,
+      cell: (row) => tanggalWib(row.deadline),
     },
   ];
 
   return (
-    <DataTable
-      rows={rows}
-      columns={columns}
-      getRowKey={(row) => row.id}
-      caption="Daftar pesanan aktif Determined Studio"
-      searchable
-      searchPlaceholder="Cari nomor pesanan atau pelanggan..."
-      filterPredicate={(row, q) =>
-        row.orderNumber.toLowerCase().includes(q) ||
-        row.customer.toLowerCase().includes(q) ||
-        row.category.toLowerCase().includes(q)
-      }
-      emptyTitle="Belum ada pesanan cocok"
-      emptyDescription="Buat pesanan baru dari formulir satu pintu atau ubah kata kunci pencarian."
-    />
+    <div data-testid="orders-table">
+      <DataTable
+        rows={rows}
+        columns={columns}
+        getRowKey={(row) => row.id}
+        caption={COPY.tableCaption}
+        emptyTitle={filtered ? COPY.emptyFilteredTitle : COPY.emptyTitle}
+        emptyDescription={filtered ? COPY.emptyFilteredDescription : COPY.emptyDescription}
+        emptyAction={
+          filtered ? null : (
+            <Link
+              href="/pesanan/baru"
+              className="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-violet-600 px-4 text-sm font-semibold text-surface hover:bg-violet-700"
+            >
+              {COPY.emptyAction}
+            </Link>
+          )
+        }
+      />
+    </div>
   );
 }
